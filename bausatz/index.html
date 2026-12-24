@@ -50,12 +50,11 @@ h2{font-size:1.45rem;line-height:1.15;font-weight:700;margin-bottom:.5rem;text-w
 .sticker li{margin-bottom:.4rem}
 .blatt li::marker{color:var(--gold);font-weight:700}
 .stack{margin-top:1.2rem;font-weight:700}
-.cluster{grid-column:1/8;align-self:stretch}
-.schritte{padding-left:1.4rem;margin-top:1.2rem}
-.schritte li{margin-bottom:.8rem;padding-left:.4rem}
-.uni{grid-column:8/-1}
-.hobbys{grid-column:1/-1}
-.hobbys dl{margin-top:1.4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 2rem}
+.sticker .knopf{display:inline-block;margin-top:.5rem;background:var(--rot);color:#fff;font-weight:700;padding:.85rem 1.2rem;text-decoration:none}
+.sticker .knopf:hover{background:#f02a37}
+.breit{grid-column:1/-1}
+.breit dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 2rem}
+.breit p+dl{margin-top:1.4rem}
 dl div{margin-bottom:.9rem}
 dt{font-weight:700}
 dd{margin:.2rem 0 0}
@@ -93,14 +92,14 @@ footer{grid-column:1/-1;font-size:1.25rem;padding:1rem 0 2rem}
 <div id="alles" class="heft" tabindex="-1">
  <section class="blatt ich">
   <h2>Kurz zu mir</h2>
-  <p>Master Wirtschaftsinformatik an der HTW Berlin. Werkstudent Applikationsentwicklung bei Mercedes-Benz.</p>
-  <p>Mein Ziel ist die Profillinie Anwendungssystem-Architekt: Software entwickeln, absichern und im Ganzen planen.</p>
+  <p>Ich studiere Wirtschaftsinformatik im Master an der HTW Berlin. Neue Technik lerne ich am liebsten, indem ich etwas damit baue.</p>
+  <p>Gerade im Fokus: die Profillinie Anwendungssystem-Architekt und meine Arbeit als Werkstudent in der Applikationsentwicklung bei Mercedes-Benz.</p>
  </section>
 
  <article class="blatt sticker" id="sticker-app">
   <div class="text">
-   <h2>Homeserver und Sticker-App</h2>
-   <p>Ein alter Mini-PC läuft bei mir als Server im Dauerbetrieb. Darauf läuft meine Sticker-App: Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p>
+   <h2>Sticker-Druck-App</h2>
+   <p>Aus einem alten Mini-PC wurde ein Homeserver, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, und sie kommen als Sticker auf einen Etikettenbogen aus meinem Laserdrucker.</p>
    <div class="bau-liste"><h3>Was ich gebaut habe</h3>
    <ul>
     <li>Flask-App mit Einladungen, Wochenkontingent, Freigabe und Bild-Editor</li>
@@ -109,28 +108,19 @@ footer{grid-column:1/-1;font-size:1.25rem;padding:1rem 0 2rem}
     <li>Gehärtete Container, automatische Updates, Trivy-Scan und 27 Tests</li>
    </ul></div>
    <p class="stack">Python, Flask, SQLite, Docker Compose, nginx, CUPS, Debian</p>
+   <p><a class="knopf" href="../sticker/index.html">Stickerbogen ausprobieren</a></p>
   </div>
  </article>
 
- <article class="blatt cluster" id="cluster">
-  <h2>Kubernetes mit GitOps</h2>
-  <ol class="schritte">
-   <li><strong>Terraform</strong> setzt einen Cluster mit Minikube auf und installiert Argo CD.</li>
-   <li><strong>Argo CD</strong> deployt eine nginx-App per Helm-Chart.</li>
-   <li><strong>Git</strong> bestimmt ab jetzt alles: Jede Änderung landet automatisch im Cluster.</li>
-  </ol>
- </article>
-
- <section class="blatt uni">
-  <h2>Projekte aus dem Studium</h2>
+ <section class="blatt breit">
+  <h2>Weitere eigene Projekte</h2>
   <dl>
-   <div><dt>Bachelorarbeit</dt><dd>Wie gut verstehen KI-Systeme einen Text im Vergleich zu Menschen?</dd></div>
-   <div><dt>Autonomer Roboter</dt><dd>Kamera und Spurerkennung für einen TurtleBot, im Scrum-Team mit ROS und OpenCV</dd></div>
-   <div><dt>Threat Modeling</dt><dd>Vortrag über STRIDE: Bedrohungen früh erkennen, geübt mit einem Kartenspiel</dd></div>
+   <div><dt>Tablet als Gästebuch</dt><dd>Ein ausgemustertes Tablet zeigt jetzt Uhrzeit, Wetter und die nächsten Abfahrten. Gäste malen darauf ein Bild, und die Sticker-App druckt es.</dd></div>
+   <div><dt>Kleiderschrank-App</dt><dd>Gerade in Arbeit: Kleidung fotografieren und Outfits zusammenstellen, alles bleibt auf dem Handy. Grundlage ist das Open-Source-Projekt Vestiq.</dd></div>
   </dl>
  </section>
 
- <section class="blatt hobbys">
+ <section class="blatt breit">
   <h2>Weitere Interessen</h2>
   <p>Ich möchte vielseitig sein und probiere gern Neues aus. Das gilt auch, wenn der Rechner aus ist.</p>
   <dl>
