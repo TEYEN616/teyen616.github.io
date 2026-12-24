@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tim Hötzel, Wirtschaftsinformatik in Berlin</title>
-<meta name="description" content="Tim Hötzel studiert Wirtschaftsinformatik im Master an der HTW Berlin. Projekte, Handwerk und Kontakt.">
+<meta name="description" content="Tim Hötzel studiert Wirtschaftsinformatik im Master an der HTW Berlin. Werkstudent bei Mercedes-Benz in der Applikationsentwicklung. Studium, Projekte und Kontakt.">
 <script>if(location.hash!=='#text')document.documentElement.classList.add('wand')</script>
 <style>
 @font-face{font-family:Familjen;src:url(vendor/fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -69,8 +69,32 @@ html:not(.wand) #lesen{border-color:var(--seil)}
 html:not(.wand) main{padding:2rem var(--rand) 7rem;max-width:56rem}
 html:not(.wand) section{padding:2.2rem 0}
 html:not(.wand) h1{font-size:clamp(3rem,7vw,5rem)}
+html:not(.wand) .nur-wand,.wand .nur-text{display:none!important}
+/* Beide Untertitel liegen übereinander, damit beim Landen nichts springt */
+.wechsel{display:grid}
+.wechsel p{grid-area:1/1;margin-bottom:0}
+p+p.lead{margin-top:1.8rem}
+html:not(.wand) .an-wand,.wand .im-text{visibility:hidden}
 html:not(.wand) h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:.9rem}
+h3{font-size:1.3rem;font-weight:700;line-height:1.2;margin-top:2.6rem}
+/* Werdegang als Seil mit Standplätzen, das Ziel ist die noch gepunktete Strecke */
+.verlauf{list-style:none;padding:0;margin-top:1.8rem}
+.verlauf li{position:relative;padding:0 0 1.7rem 2.2rem}
+.verlauf li::before{content:"";position:absolute;left:8px;top:.8rem;bottom:-.8rem;border-left:4px solid var(--seil)}
+.verlauf li:nth-last-child(2)::before{border-left-style:dotted}
+.verlauf li:last-child{padding-bottom:0}
+.verlauf li:last-child::before{display:none}
+.verlauf li::after{content:"";position:absolute;left:0;top:.28rem;width:20px;height:20px;border:2.5px solid var(--tinte);border-radius:50%;background:radial-gradient(var(--tinte) 3px,var(--seil) 3.6px)}
+.verlauf .ziel::after{background:radial-gradient(var(--tinte) 3px,var(--stein) 3.6px)}
+.verlauf h3{font-size:1.2rem;margin:.05rem 0 .25rem}
+.verlauf p{font-size:1.05rem;line-height:1.5}
+.projekte{grid-template-columns:12rem 1fr;gap:1.5rem 1.6rem;margin-top:1.2rem}
+.projekte dt{line-height:1.4}
+.projekte dd p+p{margin-top:.35rem}
+.technik{font-size:.98rem;color:#4a545b}
 @media(max-width:760px){
+ .projekte{grid-template-columns:1fr;gap:0}
+ .projekte dd{margin-bottom:1.5rem}
  body{font-size:1.02rem;line-height:1.48}
  header{padding-block:1rem 1.8rem;font-size:.98rem}
  nav{gap:1rem}
@@ -107,18 +131,49 @@ html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
 <body>
 <header><a href="#start">Tim Hötzel</a><nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#kontakt">Kontakt</a><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
 <main id="wand">
- <section id="start"><div><h1>Tim Hötzel</h1><p class="lead">Master Wirtschaftsinformatik an der HTW Berlin. Ich baue Systeme, die jeden Tag laufen.</p></div></section>
- <section id="studium"><div><h2>Studium</h2><p>Wirtschaftsinformatik im Master an der HTW Berlin. Gerade beschäftigen mich drei Themen:</p>
-  <dl><dt>Steuern</dt><dd>IT-Controlling</dd><dt>Ordnen</dt><dd>Enterprise Architecture Management</dd><dt>Absichern</dt><dd>Threat Modeling mit STRIDE</dd></dl></div></section>
- <section id="projekte"><div><h2>Homeserver und Sticker-App</h2><p>Aus einem alten Mini-PC wurde ein Server, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p>
+ <section id="start"><div><h1>Tim Hötzel</h1><div class="wechsel"><p class="lead an-wand">Master Wirtschaftsinformatik an der HTW Berlin. Ich baue Systeme, die jeden Tag laufen.</p><p class="lead im-text">Master Wirtschaftsinformatik an der HTW Berlin. Werkstudent Applikationsentwicklung bei Mercedes-Benz. Ich baue Systeme, die jeden Tag laufen.</p></div></div></section>
+ <section id="studium"><div><h2>Studium</h2><div class="nur-wand"><p>Wirtschaftsinformatik im Master an der HTW Berlin. Gerade beschäftigen mich drei Themen:</p>
+  <dl><dt>Steuern</dt><dd>IT-Controlling</dd><dt>Ordnen</dt><dd>Enterprise Architecture Management</dd><dt>Absichern</dt><dd>Threat Modeling mit STRIDE</dd></dl></div>
+  <div class="nur-text"><p>Ich studiere im Master und arbeite nebenbei als Werkstudent. Mein Ziel ist die Profillinie Anwendungssystem-Architekt: Software entwickeln, absichern und im Ganzen planen.</p>
+  <ol class="verlauf">
+   <li><span>2021 bis 2026</span><h3>Bachelor Wirtschaftsinformatik</h3><p>HWR Berlin. Zu meinen stärksten Fächern gehörten App-Entwicklung mit Android, Software Engineering und IT-Sicherheit. In der Abschlussarbeit ging es um das Textverständnis von KI.</p></li>
+   <li><span>Oktober 2024 bis März 2025</span><h3>Praktikum IT-Security</h3><p>Mercedes-Benz, Stuttgart. Identitäts- und Zugriffsmanagement, Workshops, Dashboards mit Power BI und Automatisierung mit Power Automate.</p></li>
+   <li><span>Seit April 2025</span><h3>Werkstudent Applikationsentwicklung</h3><p>Mercedes-Benz, Berlin. Ich entwickle Low-Code-Anwendungen mit Mendix, nehme Anforderungen auf und gebe mein Wissen als Trainer und Coach bei Hackathons weiter.</p></li>
+   <li><span>Seit April 2026</span><h3>Master Wirtschaftsinformatik</h3><p>HTW Berlin. Abgeschlossen sind unter anderem Sicherheitsmanagement, Data-Warehouse-Systeme und Enterprise Content Management. Gerade laufen IV-Controlling, Informationsmanagement und Enterprise Architecture Management.</p></li>
+   <li class="ziel"><span>Als Nächstes</span><h3>Anwendungssystem-Architekt</h3><p>Für diese Profillinie möchte ich noch Requirements- und Changemanagement, komponentenbasierte Entwicklung und ECM-Anwendungen belegen.</p></li>
+  </ol></div></div></section>
+ <section id="projekte"><div class="nur-wand"><h2>Homeserver und Sticker-App</h2><p>Aus einem alten Mini-PC wurde ein Server, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p>
   <dl><dt>Anwendung</dt><dd>Python, Flask und SQLite, mit Einladungen, Freigabe und Bild-Editor</dd><dt>Betrieb</dt><dd>Debian, Docker Compose, nginx mit TLS, Druck über CUPS</dd><dt>Sicherheit</dt><dd>Gehärtete Container, Login-Drosselung, Trivy-Scan, 27 Tests</dd></dl>
-  <p><a href="sticker/index.html">Stickerbogen ausprobieren</a></p></div></section>
- <section id="gitops"><div><h2>Kubernetes mit GitOps</h2><p>Infrastruktur als Code, im Kleinen durchgespielt.</p>
+  <p><a href="sticker/index.html">Stickerbogen ausprobieren</a></p></div>
+  <div class="nur-text"><h2>Projekte</h2><p>Neue Technik lerne ich am liebsten, indem ich etwas damit baue.</p>
+  <h3>Eigene Projekte</h3>
+  <dl class="projekte">
+   <dt>Homeserver</dt><dd><p>Ein alter Mini-PC läuft bei mir als Server im Dauerbetrieb, mit gehärteten Containern, verschlüsselten Verbindungen und automatischen Updates.</p><p class="technik">Debian, Docker Compose, nginx, TLS</p></dd>
+   <dt>Sticker-App</dt><dd><p>Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus. Mit Einladungen, Bild-Editor und 27 automatischen Tests.</p><p class="technik">Python, Flask, SQLite, CUPS</p><p><a href="sticker/index.html">Stickerbogen ausprobieren</a></p></dd>
+   <dt>Tablet als Gästebuch</dt><dd><p>Ein ausgemustertes Tablet zeigt jetzt Uhrzeit, Wetter und die nächsten Abfahrten. Gäste malen darauf ein Bild, und die Sticker-App druckt es.</p><p class="technik">JavaScript, Flask, Android im Kioskmodus</p></dd>
+   <dt>Kubernetes mit GitOps</dt><dd><p>Terraform setzt einen Cluster auf und installiert Argo CD. Danach landet jede Änderung im Git automatisch im Cluster.</p><p class="technik">Kubernetes, Minikube, Terraform, Argo CD, Helm</p></dd>
+   <dt>Kleiderschrank-App</dt><dd><p>Gerade in Arbeit: Kleidung fotografieren und Outfits zusammenstellen, alles bleibt auf dem Handy. Grundlage ist das Open-Source-Projekt <a href="https://github.com/kamil-kucharski/vestiq">Vestiq</a>. Von mir kommen das neue Design, die deutsche Fassung und die Bildverkleinerung.</p><p class="technik">Kotlin, Jetpack Compose, Android</p></dd>
+   <dt>Diese Webseite</dt><dd><p>Eine Kletterroute, ein 3D-Bausatz und ein Stickerbogen, ohne Framework. Entstanden im Dialog mit Claude Code, einer KI für Softwareentwicklung.</p><p class="technik">JavaScript, p5.js, Three.js, GSAP</p><p><a href="bausatz/index.html">Bausatz in 3D öffnen</a></p></dd>
+   <dt>Lokale KI-Plattform</dt><dd><p>Sprachmodelle auf dem eigenen Rechner statt in der Cloud, bedient über eine Oberfläche im Browser.</p><p class="technik">Ollama, Open WebUI, Docker, Ubuntu</p></dd>
+  </dl>
+  <h3>Aus dem Studium</h3>
+  <dl class="projekte">
+   <dt>Bachelorarbeit</dt><dd><p>Wie gut verstehen KI-Systeme einen Text im Vergleich zu Menschen? Mit eigenen Aufgaben habe ich drei Sprachmodelle und fünf Testpersonen verglichen. Nah am Text sind die Modelle stark, beim Schlussfolgern gehen sie auseinander, und sie überschätzen ihre eigenen Antworten.</p><p class="technik">Mistral, Qwen, Gemini, Ollama</p></dd>
+   <dt>Autonomer Roboter</dt><dd><p>Ein TurtleBot, der seiner Strecke selbst folgt, entwickelt im Scrum-Team. Von mir kommen Kamera und Spurerkennung.</p><p class="technik">ROS, OpenCV, Scrum</p></dd>
+   <dt>Kundenabwanderung</dt><dd><p>Ein Machine-Learning-Modell, das Kündigungen von Kreditkarten vorhersagt, von der Datenaufbereitung bis zur Bewertung.</p><p class="technik">Python, Pandas, Scikit-learn</p></dd>
+   <dt>Passwort-App</dt><dd><p>Eine Android-App, die Passwörter erstellt und verwaltet, mit eigenen Benutzerkonten.</p><p class="technik">Java, Android Studio, SQLite</p></dd>
+   <dt>Threat Modeling</dt><dd><p>Ein einstündiger Vortrag zu zweit darüber, wie man Bedrohungen früh erkennt, mit einem Kartenspiel als Übung.</p><p class="technik">STRIDE, Datenflussdiagramme, Elevation of Privilege</p></dd>
+   <dt>IoT in der Logistik</dt><dd><p>Fallstudie im Dreierteam: Als Vorstand einer fiktiven Spedition haben wir Ziele und Budget für ein Pilotprojekt festgelegt und zwei Beratungskonzepte bewertet.</p><p class="technik">Predictive Maintenance, Condition Monitoring</p></dd>
+   <dt>Vertragsverwaltung</dt><dd><p>Datenmodell für digitale Vertragsakten, in der Gruppe entworfen.</p><p class="technik">Enterprise Content Management, yuuvis</p></dd>
+  </dl></div></section>
+ <section id="gitops" class="nur-wand"><div><h2>Kubernetes mit GitOps</h2><p>Infrastruktur als Code, im Kleinen durchgespielt.</p>
   <dl><dt>Terraform</dt><dd>Setzt mit Minikube einen Cluster auf und installiert Argo CD</dd><dt>Argo CD</dt><dd>Deployt eine nginx-App per Helm-Chart</dd><dt>Git</dt><dd>Jede Änderung landet automatisch im Cluster</dd></dl></div></section>
- <section id="handwerk"><div><h2>Handwerk</h2><p>Was ich am Rechner mag, mag ich auch am Tisch: ein Teil nach dem anderen, bis es passt.</p>
+ <section id="interessen"><div class="nur-wand"><h2>Handwerk</h2><p>Was ich am Rechner mag, mag ich auch am Tisch: ein Teil nach dem anderen, bis es passt.</p>
   <dl><dt>Modellbau</dt><dd>Gundam, früher vor allem Lego Star Wars</dd><dt>Papier und Ton</dt><dd>Papierschnitte und Arbeiten aus lufttrocknendem Ton</dd><dt>Knoten</dt><dd>Geknüpfte Anhänger</dd><dt>Dazu</dt><dd>Malen, Bücher und Mangas</dd></dl>
-  <p><a href="bausatz/index.html">Bausatz in 3D öffnen</a></p></div></section>
- <section id="bewegung"><div><h2>Bewegung</h2><p>Zum Ausgleich bouldere ich, gehe surfen und trainiere Calisthenics. Motorrad fahre ich auch.</p></div></section>
+  <p><a href="bausatz/index.html">Bausatz in 3D öffnen</a></p></div>
+  <div class="nur-text"><h2>Weitere Interessen</h2><p>Ich bin vielseitig und probiere gern Neues aus. Das gilt auch, wenn der Rechner aus ist.</p>
+  <dl><dt>In Bewegung</dt><dd>Klettern und Bouldern, Calisthenics, Motorradfahren</dd><dt>Unterwegs</dt><dd>Reisen. Beim ersten Surfen stand ich schon in den ersten zwei Tagen auf dem Brett.</dd><dt>Mit den Händen</dt><dd>Modellbau, Malen, Papierschnitte und Arbeiten aus Ton</dd><dt>In Ruhe</dt><dd>Bücher und Mangas</dd></dl></div></section>
+ <section id="bewegung" class="nur-wand"><div><h2>Bewegung</h2><p>Zum Ausgleich bouldere ich, gehe surfen und trainiere Calisthenics. Motorrad fahre ich auch.</p></div></section>
  <section id="kontakt"><div><h2>Kontakt</h2><p>Am besten bin ich über <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a> erreichbar.</p></div></section>
 </main>
 <button id="mitte" hidden>Abseilen</button>
@@ -148,12 +203,12 @@ const zeigt = () => html.classList.contains('wand')||html.classList.contains('ge
 const wach = () => requestAnimationFrame(()=>{ if(window.loop&&k&&zeigt()) loop(); });
 addEventListener('scroll',()=>{ if(modus==='auto'&&oberkante.length) beschriften(); else if(k) mitte(); wach(); },{passive:true});
 document.getElementById('lesen').onclick=e=>{
- const s=html.classList.contains('wand')?stufe():[...wand.children].findLastIndex(x=>x.getBoundingClientRect().top<140);
+ const s=html.classList.contains('wand')?stufe():[...wand.children].findLastIndex(x=>x.offsetHeight&&x.getBoundingClientRect().top<140);
  if(modus==='spiel') wechseln('auto');
  const an=!html.classList.contains('wand'); klasse(an,false); e.currentTarget.textContent=an?'Als Text lesen':'Zur Kletterroute';
  history.replaceState(null,'',an?location.pathname:'#text');
  if(an){ windowResized(); scrollTo({top:s>0?oberkante[s]:ende(),behavior:'instant'}); aufbauen(); beschriften(); wach(); }
- else { noLoop(); if(s>0) wand.children[s].scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); }
+ else { noLoop(); let n=s; while(!wand.children[n].offsetHeight) n--; /* manche Stationen gibt es nur an der Wand */ if(n>0) wand.children[n].scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); }
 };
 document.getElementById('lesen').hidden=false; // ohne JavaScript gibt es nur die Textansicht
 if(!html.classList.contains('wand')) document.getElementById('lesen').textContent='Zur Kletterroute';
@@ -375,7 +430,7 @@ const TAKT=1500; // Millisekunden je Sprung
 const klasse = (w,g) => { html.classList.toggle('wand',w); html.classList.toggle('gelandet',g); };
 // In der Textansicht steht der Start ganz oben. Die Wand rechnet weiter in ihren eigenen Höhen.
 const versatz = () => html.classList.contains('wand')?0:oberkante[0];
-function messen(){ klasse(false,true); const s=wand.children[1]; bodenText=oberkante[0]+s.offsetTop+s.offsetHeight; haltText=Math.min(bodenText-80*m-V*.5,oberkante[0]+s.offsetTop-30); klasse(true,false); }
+function messen(){ klasse(false,true); const s=wand.children[1]; bodenText=oberkante[0]+s.offsetTop+Math.min(s.offsetHeight,V*.7); haltText=oberkante[0]+s.offsetTop-50; klasse(true,false); }
 function leiste(){
  pult.hidden=modus==='text'; document.getElementById('weiter').hidden=false; document.getElementById('modus').hidden=modus!=='auto'; document.getElementById('lesen').hidden=modus==='seil'; mitte();
 }
