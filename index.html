@@ -21,6 +21,8 @@ header a{text-decoration:none;padding:.3rem 0}
 header a:hover{text-decoration:underline;text-decoration-color:var(--seil);text-decoration-thickness:3px}
 header>a{font-weight:700}
 nav{display:flex;gap:1.6rem}
+.interesse,header .interesse{font-weight:650;text-decoration:none;border-bottom:3px solid var(--seil);padding:.3rem 0 .1rem}
+.interesse:hover,header .interesse:hover{text-decoration:none;border-color:var(--tinte)}
 h1,h2{font-weight:600;text-wrap:balance}
 h1{font-size:clamp(3.4rem,8.2vw,7.6rem);line-height:.92;letter-spacing:-.045em}
 h2{font-size:clamp(1.9rem,4vw,3.6rem);line-height:1.02;letter-spacing:-.03em;margin-bottom:1.3rem}
@@ -97,7 +99,8 @@ h3{font-size:1.3rem;font-weight:700;line-height:1.2;margin-top:2.6rem}
  .projekte dd{margin-bottom:1.5rem}
  body{font-size:1.02rem;line-height:1.48}
  header{padding-block:1rem 1.8rem;font-size:.98rem}
- nav{gap:1rem}
+ nav{gap:0 1rem;flex-wrap:wrap;justify-content:flex-end}
+ header .interesse{margin-left:calc(100% - 9rem);white-space:nowrap;padding-top:0}
  h1{font-size:18.5vw}
  .wand section{padding-top:5rem}
  .wand section>div{width:calc(100% - 118px)}
@@ -129,7 +132,7 @@ html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
 </style>
 </head>
 <body>
-<header><a href="#start">Tim Hötzel</a><nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#kontakt">Kontakt</a><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
+<header><a href="#start">Tim Hötzel</a><nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#kontakt">Kontakt</a><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a><a class="interesse" href="sticker/kontakt/index.html">Interesse geweckt?</a></nav></header>
 <main id="wand">
  <section id="start"><div><h1>Tim Hötzel</h1><p class="lead">Master Wirtschaftsinformatik an der HTW Berlin. Werkstudent Applikationsentwicklung bei Mercedes-Benz.</p></div></section>
  <section id="studium"><div><h2>Studium</h2><p class="nur-text">Ich studiere im Master und arbeite nebenbei als Werkstudent. Mein Ziel ist die Profillinie Anwendungssystem-Architekt: Software entwickeln, absichern und im Ganzen planen.</p>
@@ -173,7 +176,7 @@ html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
   </dl></div></section>
  <section id="interessen"><div><h2>Weitere Interessen</h2><p>Ich möchte vielseitig sein und probiere gern Neues aus. Das gilt auch, wenn der Rechner aus ist.</p>
   <dl><dt>In Bewegung</dt><dd>Klettern und Bouldern, Calisthenics, Motorradfahren</dd><dt>Unterwegs</dt><dd>Reisen, Surfen, Wandern, Klettern</dd><dt>Mit den Händen</dt><dd>Modellbau, Malen, Papierschnitte, Knoten und Arbeiten aus Ton</dd><dt>In Ruhe</dt><dd>Bücher und Mangas</dd></dl></div></section>
- <section id="kontakt"><div><h2>Kontakt</h2><p>Am besten bin ich über <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a> erreichbar.</p></div></section>
+ <section id="kontakt"><div><h2>Kontakt</h2><p>Am besten bin ich über <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a> erreichbar.</p><p class="nur-text">Oder du hinterlässt mir deine Kontaktdaten auf einem Sticker.</p><p><a class="interesse" href="sticker/kontakt/index.html">Interesse geweckt?</a></p></div></section>
 </main>
 <button id="mitte" hidden>Abseilen</button>
 <div id="pult">

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interesse geweckt? | Tim Hötzel</title>
+<meta name="description" content="Hinterlass Tim Hötzel deine Kontaktdaten auf einem Sticker.">
+<style>
+@font-face{font-family:Dela;src:url(../../vendor/fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Familjen;src:url(../../vendor/fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--gelb:#ffc800;--tinte:#1c1633;--traeger:#cfe0f5;--schnitt:#9fb9da;--blau:#2f3cff}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--gelb);color:var(--tinte);font:500 1.0625rem/1.45 Familjen,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:4px solid var(--blau);outline-offset:4px;border-radius:6px}
+header{display:flex;justify-content:space-between;gap:1rem;padding:1rem clamp(1rem,3vw,2.5rem)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,4rem);padding:.5rem clamp(1rem,3vw,2.5rem) 2.5rem;max-width:1500px;margin:auto;align-items:start}
+h1,h2{font-family:Dela,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(1.6rem,3vw,2.6rem);margin-bottom:.6rem}
+.anfang p{font-size:1.15rem}
+.links{display:grid;gap:1.4rem}
+.ziel{position:sticky;top:1rem}
+/* Der Bogen kommt aus demselben Druckerschlitz wie auf der Stickerseite */
+.drucker{position:relative;z-index:2}
+.schlitz{height:20px;background:var(--tinte);border-radius:10px;position:relative;z-index:1}
+.bogen{margin:-10px 14px 0;background:var(--traeger);padding:24px 14px 14px;border-radius:0 0 4px 4px}
+.feld{position:relative;width:min(100%,17rem);margin:auto;aspect-ratio:240/140;border:2px dashed var(--schnitt);border-radius:16px}
+.sticker{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;cursor:grab;touch-action:none;-webkit-touch-callout:none;color:inherit;-webkit-user-select:none;user-select:none}
+.sticker:active{cursor:grabbing}
+svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #1c163355);transition:filter .2s}
+.sticker:enabled:hover svg,.sticker:focus-visible svg,.sticker.oben svg{filter:drop-shadow(5px 12px 7px #1c163355)}
+.rand{stroke:#fff;stroke-width:13;stroke-linejoin:round;stroke-linecap:round;fill:#fff}
+svg text{font-family:Dela,sans-serif}
+.knopf{font:700 1rem Familjen,sans-serif;color:#fff;background:var(--tinte);border:0;border-radius:99px;padding:.8rem 1.3rem;cursor:pointer}
+.knopf:hover{background:var(--blau)}
+.knopf:disabled{opacity:.6;cursor:default}
+.knopf.leise{background:none;color:var(--tinte);box-shadow:inset 0 0 0 3px var(--tinte)}
+.knopf.leise:hover{background:var(--tinte);color:#fff}
+/* Mini-PC */
+.pc{position:relative;aspect-ratio:1.62;background:#4a4660;border-radius:34px;box-shadow:inset 0 -16px 0 #353148,inset 0 5px 0 #6a6584}
+.pc.fliegt{z-index:3}
+.pc::before,.pc::after{content:"";position:absolute;bottom:-12px;width:13%;height:12px;background:var(--tinte);border-radius:0 0 8px 8px}
+.pc::before{left:9%}.pc::after{right:9%}
+.front{position:absolute;left:5%;right:5%;bottom:9%;display:flex;align-items:center;gap:12px}
+.front i{width:28px;height:11px;border-radius:3px;background:#1c1633}
+.front .led{width:13px;height:13px;border-radius:50%;background:#79f2b0;margin-left:auto}
+.deko i{position:absolute;width:17%;translate:-50% -50%}
+.platz{position:absolute;left:50%;top:51%;width:40%;aspect-ratio:240/140;translate:-50% -50%;rotate:-4deg;border:3px dashed #a9a4c4;border-radius:18px;display:grid;place-content:center;text-align:center;color:#fff;font:400 clamp(.95rem,1.9vw,1.6rem)/1.15 Dela,sans-serif}
+/* Lage und Drehung liegen nicht auf dem Sticker selbst, weil GSAP dessen Transformationen verwaltet */
+.halter{position:absolute;width:40%;aspect-ratio:240/140;translate:-50% -50%}
+.halter .sticker{touch-action:auto;cursor:default}
+.halter svg{rotate:-4deg}
+.info{margin-top:2rem;max-width:40rem}
+.info h2{font-size:clamp(1.6rem,3vw,2.6rem);margin-bottom:.6rem}
+.info h2:focus{outline:0}
+.info p{font-size:1.15rem;margin-bottom:1rem}
+/* Angaben */
+.werkstatt{background:#fff;border-radius:26px;padding:1.5rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.werkstatt>.breit,fieldset{grid-column:1/-1}
+.werkstatt h2{font-size:1.6rem}
+label.t,legend{font-weight:700;display:block;margin-bottom:.3rem}
+label.t small{font-size:1em;font-weight:500}
+.werkstatt :is(input:not([type=radio]),textarea){font:600 1.1rem/1.3 Familjen,sans-serif;width:100%;padding:.65rem .85rem;border:3px solid var(--tinte);border-radius:12px;background:#fff;color:inherit}
+textarea{resize:vertical;min-height:5.2rem;display:block}
+::placeholder{color:#6a6584;opacity:1}
+fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:.85rem;min-width:0}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+fieldset span{display:block;border:3px solid var(--tinte);border-radius:12px;padding:.45rem .8rem;font-weight:600}
+fieldset .f{width:44px;height:44px;border-radius:50%;padding:0}
+fieldset input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--blau)}
+fieldset input:focus-visible+span{outline:4px solid var(--tinte);outline-offset:8px}
+.werkstatt .knopf{justify-self:start}
+.falle{position:absolute;left:-9999px}
+.hinweis{font-size:.98rem}
+summary{font-weight:700;cursor:pointer}
+details p{margin-top:.6rem;font-size:.98rem}
+mark{background:var(--gelb);color:inherit;padding:0 .2em}
+/* Rückfrage */
+dialog{margin:auto auto 1.5rem;border:0;border-radius:26px;padding:1.6rem;width:min(30rem,calc(100% - 2rem));max-height:calc(100% - 2rem);color:inherit;background:#fff}
+dialog::backdrop{background:#1c163399}
+dialog h2{font-size:1.6rem;margin-bottom:1rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem}
+dt{font-weight:700}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+dialog .meldung{min-height:1.5em;margin:1rem 0;font-weight:600}
+.wahl{display:flex;flex-wrap:wrap;gap:.7rem}
+@media(max-width:760px){
+ header{font-size:.95rem;padding-block:.75rem}
+ main{display:flex;flex-direction:column;gap:1.1rem;padding-top:0;align-items:stretch}
+ .links,.ziel{display:contents}
+ .anfang p{font-size:1.02rem}
+ .pc{order:1;aspect-ratio:1.8;border-radius:24px}
+ .info{order:2;margin-top:.6rem}
+ .drucker{order:3}
+ .bogen{margin-inline:0;padding:18px 8px 10px}
+ .feld{width:11.5rem}
+ .werkstatt{order:4;padding:1.1rem}
+}
+@media(max-width:480px){.werkstatt{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="../../index.html">Zur Startseite</a><nav aria-label="Profile"><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
+<main>
+ <div class="links">
+  <div class="anfang" id="anfang"><h1>Interesse geweckt?</h1><p id="anleitung">Füll deinen Sticker aus und kleb ihn an meinen Rechner. So bekomme ich deine Kontaktdaten.</p></div>
+  <section class="drucker" id="drucker" aria-label="Dein Sticker" hidden>
+   <div class="schlitz"></div>
+   <div class="bogen"><div class="feld" id="feld"><button class="sticker" id="sticker" type="button"></button></div></div>
+  </section>
+  <!-- FORMULAR-ID durch die Kennung aus dem Formspark-Konto ersetzen. Bis dahin verschickt die Seite nichts. -->
+  <form class="werkstatt" id="formular" action="https://submit-form.com/FORMULAR-ID" method="post">
+   <h2 class="breit">Dein Sticker</h2>
+   <div><label class="t" for="name">Name</label><input id="name" name="name" maxlength="40" autocomplete="name" required></div>
+   <div><label class="t" for="kontakt">E-Mail oder Telefon</label><input id="kontakt" name="kontakt" maxlength="120" autocomplete="email" required></div>
+   <div class="breit"><label class="t" for="firma">Firma <small>(freiwillig)</small></label><input id="firma" name="firma" maxlength="40" autocomplete="organization"></div>
+   <div class="breit"><label class="t" for="nachricht">Nachricht <small>(freiwillig)</small></label><textarea id="nachricht" name="nachricht" maxlength="600" rows="2"></textarea></div>
+   <fieldset id="formen" hidden><legend>Form</legend></fieldset>
+   <fieldset id="farben" hidden><legend>Farbe</legend></fieldset>
+   <div class="falle" aria-hidden="true"><label>Bitte leer lassen<input name="_honeypot" tabindex="-1" autocomplete="off"></label></div>
+   <button class="knopf breit" id="los">Abschicken</button>
+   <p class="hinweis breit">Name und E-Mail oder Telefon reichen. Deine Angaben kommen per E-Mail zu mir und erscheinen nirgends öffentlich.</p>
+   <details class="breit"><summary>Datenschutz</summary>
+    <p>Verantwortlich ist Tim Hötzel. <mark>[Platzhalter: Kontaktangabe für Datenschutzfragen]</mark></p>
+    <p>Ich nutze deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Verschickt werden sie erst, wenn du auf „Abschicken“ klickst.</p>
+    <p>Den Versand übernimmt Formspark (Trampoline Software SRL, Belgien). Der Dienst speichert deine Angaben und deine IP-Adresse auf Servern in Irland und Deutschland. Fehlerberichte des Dienstes können in den USA verarbeitet werden. Mehr dazu steht in der <a href="https://formspark.io/legal/subprocessors/">Liste der beteiligten Firmen</a>.</p>
+    <p>Ich lösche deine Angaben <mark>[Platzhalter: Löschfrist]</mark>. Du kannst Auskunft, Berichtigung oder Löschung verlangen, der Nutzung widersprechen und dich bei einer Datenschutzbehörde beschweren.</p>
+    <p>Name, Firma und Aussehen des Stickers bleiben in deinem Browser gespeichert, damit er beim nächsten Besuch noch klebt. Mit „Neuen Sticker ausfüllen“ löschst du das.</p>
+   </details>
+  </form>
+ </div>
+ <div class="ziel">
+  <div class="pc" id="pc"><div class="front" aria-hidden="true"><i></i><i></i><i class="led"></i></div><div class="deko" aria-hidden="true">
+   <i style="left:50%;top:17%;rotate:-2deg;width:42%"><svg viewBox="0 0 372 120" aria-hidden="true"><g class="rand"><rect x="10" y="10" width="352" height="100" rx="30"/></g><rect x="10" y="10" width="352" height="100" rx="30" fill="#ff4527"/><text x="186" y="79" font-size="53" text-anchor="middle" fill="#fff" textLength="312" lengthAdjust="spacingAndGlyphs">Tim Hötzel</text></svg></i>
+   <i style="left:12%;top:21%;rotate:-12deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><path d="M30 16h60v28h16v50H14V44h16z"/></g><path d="M30 16h60v34H30z" fill="#ffc800"/><rect x="14" y="44" width="92" height="42" rx="8" fill="#2f3cff"/><path d="M28 68h64v36H28z" fill="#fff" stroke="#1c1633" stroke-width="4"/><path d="M60 97l-13-12q-5-7 2-11 7-2 11 5 4-7 11-5 7 4 2 11z" fill="#ff4527"/><circle cx="94" cy="55" r="4" fill="#ffc800"/></svg></i>
+   <i style="left:88%;top:21%;rotate:11deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><circle cx="60" cy="60" r="46"/></g><circle cx="60" cy="60" r="46" fill="#ff8ccb"/><g stroke="#1c1633" stroke-width="7" stroke-linecap="round"><path d="M60 24v72M24 60h72M35 35l50 50M85 35L35 85"/></g><circle cx="60" cy="60" r="25" fill="none" stroke="#1c1633" stroke-width="7"/><circle cx="60" cy="60" r="10" fill="#ffc800" stroke="#1c1633" stroke-width="5"/></svg></i>
+   <i style="left:12%;top:58%;rotate:8deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><path d="M60 40L18 12l22 34-6 40 26 20 26-20-6-40 22-34z"/></g><path d="M40 40h40l6 46-26 20-26-20z" fill="#fff" stroke="#1c1633" stroke-width="5" stroke-linejoin="round"/><path d="M60 44L18 12l22 38zM60 44l42-32-22 38z" fill="#ffc800" stroke="#1c1633" stroke-width="4" stroke-linejoin="round"/><path d="M53 30h14v18H53z" fill="#ff4527"/><path d="M42 58l16 5v7l-14-3zM78 58l-16 5v7l14-3z" fill="#00996b"/><path d="M51 84h18l-9 13z" fill="#ff4527"/></svg></i>
+   <i style="left:88%;top:58%;rotate:-9deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><path d="M22 72q-8-42 28-50 48-8 52 34 2 40-38 42-36 2-42-26z"/></g><path d="M22 72q-8-42 28-50 48-8 52 34 2 40-38 42-36 2-42-26z" fill="#ff4527"/><path d="M34 54q22-20 54 0" fill="none" stroke="#1c1633" stroke-width="8" stroke-linecap="round"/><circle cx="61" cy="75" r="8" fill="#1c1633"/><path d="M36 38l12-6" stroke="#ff8ccb" stroke-width="7" stroke-linecap="round"/></svg></i>
+   <i style="left:33%;top:85%;rotate:-7deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><path d="M10 92Q12 22 66 20q38 2 40 34-20-16-32 0-8 20 36 38z"/></g><path d="M10 92Q12 22 66 20q38 2 40 34-20-16-32 0-8 20 36 38z" fill="#2f3cff"/><path d="M24 92q4-50 40-56M44 92q-2-24 12-38" fill="none" stroke="#ff8ccb" stroke-width="6" stroke-linecap="round"/><path d="M10 92h100" stroke="#1c1633" stroke-width="7" stroke-linecap="round"/></svg></i>
+   <i style="left:67%;top:85%;rotate:6deg"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rand"><rect x="14" y="22" width="92" height="76" rx="14"/></g><rect x="14" y="22" width="92" height="76" rx="14" fill="#00996b"/><circle cx="42" cy="54" r="7" fill="#1c1633"/><circle cx="78" cy="54" r="7" fill="#1c1633"/><path d="M46 70q14 14 28 0" fill="none" stroke="#1c1633" stroke-width="6" stroke-linecap="round"/><path d="M24 88h30" stroke="#fff" stroke-width="5"/><circle cx="94" cy="87" r="4" fill="#ffc800"/></svg></i>
+  </div><p class="platz" id="platz">Hier ist noch Platz</p><div class="halter" id="halter" hidden></div></div>
+  <section class="info" id="info" hidden><h2 tabindex="-1" id="danke"></h2><p id="stand"></p><button class="knopf" id="neu" type="button">Neuen Sticker ausfüllen</button></section>
+ </div>
+</main>
+<dialog id="frage" aria-labelledby="fragetitel">
+ <h2 id="fragetitel">An Tim schicken?</h2>
+ <dl id="liste"></dl>
+ <p class="meldung" id="meldung" role="status"></p>
+ <div class="wahl"><button class="knopf" id="senden" type="button">Abschicken</button><button class="knopf leise" id="aendern" type="button">Noch ändern</button></div>
+</dialog>
+<script src="../../vendor/gsap.min.js"></script>
+<script src="../../vendor/Draggable.min.js"></script>
+<script>
+gsap.registerPlugin(Draggable);
+const $=id=>document.getElementById(id), ruhig=matchMedia('(prefers-reduced-motion: reduce)'), KEY='kontaktsticker';
+const el=$('sticker'), pc=$('pc'), feld=$('feld'), formular=$('formular'), frage=$('frage');
+const MITTE=[.5,.51], grenze=(x,a,b)=>Math.min(b,Math.max(a,x));
+const FARBEN={Rot:['#ff4527','#1c1633'],Blau:['#2f3cff','#fff'],Grün:['#00996b','#1c1633'],Rosa:['#ff8ccb','#1c1633'],Gelb:['#ffc800','#1c1633']};
+// feld: Mitte y, Breite und Höhe der Schreibfläche
+const FORMEN={
+ Namensschild:{umriss:'<rect x="6" y="6" width="228" height="128" rx="22"/>',dazu:'<rect x="17" y="46" width="206" height="77" rx="12" fill="#fff"/><text x="120" y="34" font-size="18" text-anchor="middle">Hallo, ich bin</text>',feld:[84.5,188,70],schrift:'#1c1633'},
+ Sprechblase:{umriss:'<path d="M28 6h184q22 0 22 22v60q0 22-22 22H92l-32 25 5-25H28Q6 110 6 88V28Q6 6 28 6z"/>',dazu:'',feld:[58,200,90]},
+ Ticket:{umriss:'<path d="M20 6h200q14 0 14 14v32a18 18 0 0 0 0 36v32q0 14-14 14H20q-14 0-14-14V88a18 18 0 0 0 0-36V20Q6 6 20 6z"/>',dazu:'<path d="M38 16v108M202 16v108" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>',feld:[70,150,104]}
+};
+let ort=null, laeuft=false, gesendet=false;
+
+/* ---------- Sticker zeichnen ---------- */
+// Texte kommen vom Besucher: nur als textContent einsetzen, nie als HTML.
+function zeichnen({name,firma,form,farbe}){
+ const F=FORMEN[form],[bg,fg]=FARBEN[farbe],[my,b,h]=F.feld;
+ el.innerHTML=`<svg viewBox="0 0 240 140" aria-hidden="true"><g class="rand">${F.umriss}</g><g fill="${bg}">${F.umriss}</g><g fill="${fg}" color="${fg}">${F.dazu}</g></svg>`;
+ const zeile=(t,max)=>{ const x=document.createElementNS('http://www.w3.org/2000/svg','text'); x.setAttribute('x',120); x.setAttribute('text-anchor','middle'); x.setAttribute('fill',F.schrift||fg); x.textContent=t; x.setAttribute('font-size',max); el.firstChild.append(x);
+  const g=Math.min(max,max*b/(x.getComputedTextLength()||b)); x.setAttribute('font-size',g); return {x,g}; };
+ const wer=name||'Dein Name', platz=firma?h-20:h;
+ let zeilen=[zeile(wer,Math.min(38,platz))];
+ // Lange Namen brechen an der Lücke um, die der Mitte am nächsten liegt.
+ const luecken=[...wer.matchAll(/\s+/g)].map(m=>m.index).sort((p,q)=>Math.abs(p-wer.length/2)-Math.abs(q-wer.length/2));
+ if(zeilen[0].g<27&&luecken.length){ zeilen[0].x.remove(); zeilen=[wer.slice(0,luecken[0]),wer.slice(luecken[0]).trim()].map(t=>zeile(t,Math.min(30,platz/2.1))); }
+ if(firma) zeilen.push(zeile(firma,15));
+ let y=my-zeilen.reduce((s,z)=>s+z.g*1.12,0)/2;
+ for(const z of zeilen){ z.x.setAttribute('y',y+z.g*.9); y+=z.g*1.12; }
+ el.setAttribute('aria-label',name?`Sticker von ${name} aufkleben`:'Sticker aufkleben');
+}
+const angaben=()=>Object.fromEntries([...new FormData(formular)].map(([k,v])=>[k,v.trim()]));
+const vorschau=()=>zeichnen(angaben());
+
+/* ---------- Kleben ---------- */
+// Der Sticker wechselt wirklich den Platz im Dokument. Die Bewegung dazwischen ist nur Zugabe.
+function halten(){ const h=$('halter'); $('platz').hidden=!!ort; h.hidden=!ort; if(ort){ h.style.left=ort[0]*100+'%'; h.style.top=ort[1]*100+'%'; } }
+function umziehen(ziel,danach){
+ const mitte=()=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,el.offsetWidth];};
+ const a=mitte(); gsap.killTweensOf(el); gsap.set(el,{clearProps:'all'}); el.classList.remove('oben');
+ halten(); ziel.append(el);
+ if(ruhig.matches) return danach?.();
+ const b=mitte(); pc.classList.add('fliegt');
+ gsap.fromTo(el,{x:a[0]-b[0],y:a[1]-b[1],scale:a[2]/b[2]},{x:0,y:0,scale:1,duration:.5,ease:'power3.inOut',onComplete(){ pc.classList.remove('fliegt'); danach?.(); }});
+}
+function zurueck(){ ort=null; umziehen(feld,()=>ziehen.enable().update()); }
+const istMail=t=>/^\S+@\S+\.\S+$/.test(t), istTelefon=t=>/^[\d\s+()\/.-]+$/.test(t)&&t.replace(/\D/g,'').length>=6;
+function pruefen(){
+ const {name,kontakt}=angaben();
+ $('name').setCustomValidity(name?'':'Trag deinen Namen ein.');
+ $('kontakt').setCustomValidity(istMail(kontakt)||istTelefon(kontakt)?'':'Trag eine E-Mail-Adresse oder Telefonnummer ein.');
+ return formular.reportValidity();
+}
+function kleben(wohin){
+ if(ort||laeuft) return;
+ if(!pruefen()){ gsap.to(el,{x:0,y:0,scale:1,duration:ruhig.matches?0:.3,onComplete:()=>ziehen.update()}); return; }
+ ort=[grenze(wohin[0],.22,.78),grenze(wohin[1],.22,.78)]; ziehen.disable();
+ pc.scrollIntoView({block:'nearest',behavior:'instant'});
+ umziehen($('halter'),fragen);
+}
+const ziehen=Draggable.create(el,{type:'x,y',dragClickables:true,zIndexBoost:false,minimumMovement:6,
+ onDragStart(){ el.classList.add('oben'); },
+ onDragEnd(){
+  el.classList.remove('oben');
+  const p=pc.getBoundingClientRect(), r=el.getBoundingClientRect(), x=(r.left+r.width/2-p.left)/p.width, y=(r.top+r.height/2-p.top)/p.height;
+  if(x>0&&x<1&&y>0&&y<1) kleben([x,y]);
+  else if(this.y<-20&&matchMedia('(max-width: 760px)').matches) kleben(MITTE); // am Handy reicht ein kurzer Zug nach oben
+  else gsap.to(el,{x:0,y:0,duration:ruhig.matches?0:.3,onComplete:()=>ziehen.update()});
+ },
+ onClick(){ kleben(MITTE); }
+})[0];
+// Maus und Finger laufen über Draggable, Enter und Leertaste kommen als click mit detail 0.
+el.addEventListener('click',e=>{ if(e.detail===0&&!e.pointerType) kleben(MITTE); });
+formular.addEventListener('submit',e=>{ e.preventDefault(); kleben(MITTE); });
+formular.addEventListener('input',()=>{ $('name').setCustomValidity(''); $('kontakt').setCustomValidity(''); vorschau(); });
+
+/* ---------- Rückfrage und Versand ---------- */
+function fragen(){
+ const a=angaben();
+ $('liste').replaceChildren(...[['Name',a.name],['Kontakt',a.kontakt],['Firma',a.firma],['Nachricht',a.nachricht]].filter(z=>z[1]).flatMap(z=>z.map((t,i)=>{const x=document.createElement(i?'dd':'dt');x.textContent=t;return x;})));
+ $('meldung').textContent=''; frage.showModal();
+}
+$('aendern').addEventListener('click',()=>frage.close());
+frage.addEventListener('cancel',e=>{ if(laeuft) e.preventDefault(); });
+frage.addEventListener('close',()=>{ if(!laeuft&&!gesendet){ zurueck(); $('name').focus({preventScroll:true}); } });
+$('senden').addEventListener('click',async()=>{
+ if(laeuft) return;
+ const melden=t=>{ $('meldung').textContent=t; if(!frage.open) frage.showModal(); };
+ if(formular.action.endsWith('/FORMULAR-ID')) return melden('[Platzhalter: Der Versand ist noch nicht eingerichtet. Es wurde nichts verschickt.]');
+ const a=angaben(); laeuft=true; $('senden').disabled=$('aendern').disabled=true; melden('Wird verschickt …');
+ let fehler='';
+ try{
+  const r=await fetch(formular.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout(20000),
+   body:JSON.stringify({...a,...(istMail(a.kontakt)&&{email:a.kontakt}),_email:{subject:`Kontakt-Sticker von ${a.name}`}})});
+  if(!r.ok) throw r.status;
+ }catch{ fehler='Das Verschicken hat nicht geklappt. Deine Angaben sind noch da. Versuch es noch einmal oder schreib mir über LinkedIn.'; }
+ laeuft=false; $('senden').disabled=$('aendern').disabled=false;
+ if(fehler) return melden(fehler);
+ gesendet=true;
+ try{ localStorage.setItem(KEY,JSON.stringify({name:a.name,firma:a.firma,form:a.form,farbe:a.farbe,ort})); }catch{ /* privater Modus: dann eben ohne Merken */ }
+ frage.close(); fertig(`Danke, ${a.name}!`,'Dein Sticker klebt und deine Angaben sind verschickt.'); $('danke').focus({preventScroll:true}); $('info').scrollIntoView({block:'nearest',behavior:ruhig.matches?'instant':'smooth'});
+});
+function fertig(titel,text){
+ el.disabled=true; $('danke').textContent=titel; $('stand').textContent=text; $('info').hidden=false;
+ $('anleitung').hidden=$('drucker').hidden=formular.hidden=true;
+}
+$('neu').addEventListener('click',()=>{
+ try{ localStorage.removeItem(KEY); }catch{}
+ gesendet=false; el.disabled=false; formular.reset(); $('info').hidden=true; $('anleitung').hidden=$('drucker').hidden=formular.hidden=false;
+ vorschau(); zurueck(); $('name').focus();
+});
+
+/* ---------- Start ---------- */
+$('formen').insertAdjacentHTML('beforeend',Object.keys(FORMEN).map((f,i)=>`<label><input type="radio" name="form" value="${f}" ${i?'':'checked'}><span>${f}</span></label>`).join(''));
+$('farben').insertAdjacentHTML('beforeend',Object.entries(FARBEN).map(([f,[c]],i)=>`<label><input type="radio" name="farbe" value="${f}" aria-label="${f}" ${i?'':'checked'}><span class="f" style="background:${c}"></span></label>`).join(''));
+$('drucker').hidden=$('formen').hidden=$('farben').hidden=false; $('los').textContent='Aufkleben';
+document.fonts.load('40px Dela').then(()=>{
+ let g; try{ g=JSON.parse(localStorage.getItem(KEY)); }catch{}
+ if(typeof g?.name==='string'&&g.name&&typeof g.firma==='string'&&Object.hasOwn(FORMEN,g.form)&&Object.hasOwn(FARBEN,g.farbe)&&Array.isArray(g.ort)&&g.ort.length===2&&g.ort.every(Number.isFinite)){
+  zeichnen({...g,name:g.name.slice(0,40),firma:g.firma.slice(0,40)}); gesendet=true; ort=g.ort.map(v=>grenze(v,.22,.78)); ziehen.disable();
+  halten(); $('halter').append(el);
+  fertig('Dein Sticker klebt noch.','Deine Angaben hast du mir schon geschickt.');
+ } else vorschau();
+});
+</script>
+</body>
+</html>
