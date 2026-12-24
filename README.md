@@ -1,13 +1,28 @@
-# teyen616.github.io
+<div align="center">
 
-Meine persönliche Webseite: **[teyen616.github.io](https://teyen616.github.io/)**
+<img src="docs/icon.png" width="96" alt="">
 
-Die Startseite ist eine Kletterroute. Du scrollst nach oben oder steuerst Hände und Füße selbst, und an jeder Station steht etwas über mich und meine Projekte.
+# Persönliche Webseite
 
-| Seite | Was dort passiert | Gebaut mit |
-| :--- | :--- | :--- |
-| [Kletterroute](https://teyen616.github.io/) | die Wand hochklettern, oben wieder abseilen | p5.js |
-| [Bausatz](https://teyen616.github.io/bausatz/) | einen Roboter in 3D zusammenbauen | Three.js |
-| [Stickerbogen](https://teyen616.github.io/sticker/) | Sticker auf den Homeserver kleben | GSAP |
+**Mein Lebenslauf als Kletterroute, 3D-Bausatz und Stickerbogen.**
 
-Statisches HTML, CSS und JavaScript ohne Build-Schritt. Zum Ausprobieren `index.html` im Browser öffnen.
+<a href="https://teyen616.github.io/"><img alt="Webseite öffnen" src="https://img.shields.io/badge/Webseite_öffnen-f0a500?style=for-the-badge" height="40"></a>
+
+<br>
+
+<img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-14181C?style=for-the-badge&logo=javascript&logoColor=white">
+<img alt="p5.js" src="https://img.shields.io/badge/p5.js-14181C?style=for-the-badge&logo=p5dotjs&logoColor=white">
+<img alt="Three.js" src="https://img.shields.io/badge/Three.js-14181C?style=for-the-badge&logo=threedotjs&logoColor=white">
+<img alt="GSAP" src="https://img.shields.io/badge/GSAP-14181C?style=for-the-badge&logo=gsap&logoColor=white">
+
+<br><br>
+
+<img src="docs/kopf.png" width="100%" alt="Die drei Seiten: Kletterroute, Bausatz und Stickerbogen">
+
+</div>
+
+**Mein Gedanke:** Einen Lebenslauf liest man einmal. Durch meinen kann man klettern.
+
+[Kletterroute](https://teyen616.github.io/) | [Bausatz](https://teyen616.github.io/bausatz/) | [Stickerbogen](https://teyen616.github.io/sticker/)
+
+Kein Framework, kein Build-Schritt: `index.html` im Browser öffnen reicht.
