@@ -110,8 +110,8 @@ dialog .meldung{min-height:1.5em;margin:1rem 0;font-weight:600}
    <div class="schlitz"></div>
    <div class="bogen"><div class="feld" id="feld"><button class="sticker" id="sticker" type="button"></button></div></div>
   </section>
-  <!-- FORMULAR-ID durch die Kennung aus dem Formspark-Konto ersetzen. Bis dahin verschickt die Seite nichts. -->
-  <form class="werkstatt" id="formular" action="https://submit-form.com/FORMULAR-ID" method="post">
+  <!-- SKRIPT-ID durch die Kennung der Google-Web-App ersetzen. Bis dahin verschickt die Seite nichts. -->
+  <form class="werkstatt" id="formular" action="https://script.google.com/macros/s/SKRIPT-ID/exec" method="post">
    <h2 class="breit">Dein Sticker</h2>
    <div><label class="t" for="name">Name</label><input id="name" name="name" maxlength="40" autocomplete="name" required></div>
    <div><label class="t" for="kontakt">E-Mail oder Telefon</label><input id="kontakt" name="kontakt" maxlength="120" autocomplete="email" required></div>
@@ -120,12 +120,13 @@ dialog .meldung{min-height:1.5em;margin:1rem 0;font-weight:600}
    <fieldset id="formen" hidden><legend>Form</legend></fieldset>
    <fieldset id="farben" hidden><legend>Farbe</legend></fieldset>
    <div class="falle" aria-hidden="true"><label>Bitte leer lassen<input name="_honeypot" tabindex="-1" autocomplete="off"></label></div>
-   <button class="knopf breit" id="los">Abschicken</button>
-   <p class="hinweis breit">Name und E-Mail oder Telefon reichen. Deine Angaben kommen per E-Mail zu mir und erscheinen nirgends öffentlich.</p>
+   <button class="knopf breit" id="los" disabled hidden>Aufkleben</button>
+   <noscript><p class="breit"><strong>Zum Abschicken braucht diese Seite JavaScript. Du erreichst mich auch über LinkedIn.</strong></p></noscript>
+   <p class="hinweis breit">Name und E-Mail oder Telefon reichen. Deine Angaben landen in meiner privaten Google-Tabelle und erscheinen nirgends öffentlich.</p>
    <details class="breit"><summary>Datenschutz</summary>
     <p>Verantwortlich ist Tim Hötzel. <mark>[Platzhalter: Kontaktangabe für Datenschutzfragen]</mark></p>
     <p>Ich nutze deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Verschickt werden sie erst, wenn du auf „Abschicken“ klickst.</p>
-    <p>Den Versand übernimmt Formspark (Trampoline Software SRL, Belgien). Der Dienst speichert deine Angaben und deine IP-Adresse auf Servern in Irland und Deutschland. Fehlerberichte des Dienstes können in den USA verarbeitet werden. Mehr dazu steht in der <a href="https://formspark.io/legal/subprocessors/">Liste der beteiligten Firmen</a>.</p>
+    <p>Deine Angaben stehen danach in einer Google-Tabelle, auf die nur ich Zugriff habe, und ich bekomme eine Benachrichtigung per E-Mail. Anbieter ist Google Ireland Limited in Irland. Google erhält dabei auch deine IP-Adresse und kann Daten in den USA verarbeiten. Mehr dazu steht in der <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a>.</p>
     <p>Ich lösche deine Angaben <mark>[Platzhalter: Löschfrist]</mark>. Du kannst Auskunft, Berichtigung oder Löschung verlangen, der Nutzung widersprechen und dich bei einer Datenschutzbehörde beschweren.</p>
     <p>Name, Firma und Aussehen des Stickers bleiben in deinem Browser gespeichert, damit er beim nächsten Besuch noch klebt. Mit „Neuen Sticker ausfüllen“ löschst du das.</p>
    </details>
@@ -240,13 +241,13 @@ frage.addEventListener('close',()=>{ if(!laeuft&&!gesendet){ zurueck(); $('name'
 $('senden').addEventListener('click',async()=>{
  if(laeuft) return;
  const melden=t=>{ $('meldung').textContent=t; if(!frage.open) frage.showModal(); };
- if(formular.action.endsWith('/FORMULAR-ID')) return melden('[Platzhalter: Der Versand ist noch nicht eingerichtet. Es wurde nichts verschickt.]');
+ if(formular.action.includes('SKRIPT-ID')) return melden('[Platzhalter: Der Versand ist noch nicht eingerichtet. Es wurde nichts verschickt.]');
  const a=angaben(); laeuft=true; $('senden').disabled=$('aendern').disabled=true; melden('Wird verschickt …');
  let fehler='';
  try{
-  const r=await fetch(formular.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:AbortSignal.timeout(20000),
-   body:JSON.stringify({...a,...(istMail(a.kontakt)&&{email:a.kontakt}),_email:{subject:`Kontakt-Sticker von ${a.name}`}})});
-  if(!r.ok) throw r.status;
+  // Ohne eigene Kopfzeilen, sonst fragt der Browser vorher per OPTIONS an, und das beantwortet Google nicht.
+  const r=await fetch(formular.action,{method:'POST',signal:AbortSignal.timeout(30000),body:JSON.stringify(a)});
+  if((await r.json()).ok!==true) throw 0; // Das Skript meldet Fehler im Inhalt, der Status ist immer 200
  }catch{ fehler='Das Verschicken hat nicht geklappt. Deine Angaben sind noch da. Versuch es noch einmal oder schreib mir über LinkedIn.'; }
  laeuft=false; $('senden').disabled=$('aendern').disabled=false;
  if(fehler) return melden(fehler);
@@ -267,7 +268,7 @@ $('neu').addEventListener('click',()=>{
 /* ---------- Start ---------- */
 $('formen').insertAdjacentHTML('beforeend',Object.keys(FORMEN).map((f,i)=>`<label><input type="radio" name="form" value="${f}" ${i?'':'checked'}><span>${f}</span></label>`).join(''));
 $('farben').insertAdjacentHTML('beforeend',Object.entries(FARBEN).map(([f,[c]],i)=>`<label><input type="radio" name="farbe" value="${f}" aria-label="${f}" ${i?'':'checked'}><span class="f" style="background:${c}"></span></label>`).join(''));
-$('drucker').hidden=$('formen').hidden=$('farben').hidden=false; $('los').textContent='Aufkleben';
+$('drucker').hidden=$('formen').hidden=$('farben').hidden=$('los').hidden=$('los').disabled=false;
 document.fonts.load('40px Dela').then(()=>{
  let g; try{ g=JSON.parse(localStorage.getItem(KEY)); }catch{}
  if(typeof g?.name==='string'&&g.name&&typeof g.firma==='string'&&Object.hasOwn(FORMEN,g.form)&&Object.hasOwn(FARBEN,g.farbe)&&Array.isArray(g.ort)&&g.ort.length===2&&g.ort.every(Number.isFinite)){
