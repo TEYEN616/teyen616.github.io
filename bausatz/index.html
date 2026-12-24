@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bausatz | Tim Hötzel</title>
+<meta name="description" content="Tim Hötzel studiert Wirtschaftsinformatik im Master an der HTW Berlin. Bau den Roboter zusammen und lern seine Projekte kennen.">
+<style>
+@font-face{font-family:Tektur;src:url(../vendor/fonts/tektur-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--matte:#0b6b57;--linie:#1c8069;--druck:#6fd0b5;--weiss:#fbfbff;--violett:#4a2fe0;--orange:#ff6a13;--gelb:#ffd426;--tinte:#17123a}
+*{box-sizing:border-box;margin:0}
+body{color:var(--tinte);font:450 1.0625rem/1.5 Tektur,sans-serif;min-height:100vh;overflow-x:hidden;
+ background:var(--matte) linear-gradient(var(--linie) 1px,transparent 1px) 0 0/40px 40px;
+ background-image:linear-gradient(var(--linie) 2px,transparent 2px),linear-gradient(90deg,var(--linie) 2px,transparent 2px),linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);
+ background-size:200px 200px,200px 200px,40px 40px,40px 40px}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:4px solid var(--gelb);outline-offset:3px}
+header{position:relative;z-index:3;display:flex;justify-content:space-between;padding:1rem clamp(1rem,3vw,2.5rem);color:#fff}
+header nav{display:flex;gap:1.25rem}
+h1{position:absolute;z-index:0;top:3.2rem;left:0;width:100%;text-align:center;font-weight:900;font-size:15.6vw;line-height:.85;letter-spacing:-.035em;color:var(--druck);white-space:nowrap}
+.bau{position:relative;min-height:calc(100vh - 3.6rem);display:grid;grid-template-columns:clamp(330px,30vw,27rem) 1fr;align-items:end;padding:0 clamp(1rem,3vw,2.5rem) 2rem}
+#buehne{position:absolute;inset:0 0 0 min(34%,30rem);z-index:1;touch-action:pan-y;cursor:grab}
+#buehne canvas{display:block}
+#buehne.teil{cursor:pointer}
+/* Bauanleitung: Papier mit abgeschrägten Ecken wie ein Gussteil */
+.anleitung{position:relative;z-index:2;background:var(--weiss);padding:1.5rem 1.6rem 1.7rem;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+.anleitung :focus-visible{outline-color:var(--violett)}
+#info{min-height:13.2rem}
+h2{font-size:1.75rem;line-height:1.1;font-weight:800;margin-bottom:.6rem;text-wrap:balance}
+#info p{margin-bottom:.6rem}
+#liste{list-style:none;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:.6rem 0 1rem}
+#liste button{width:100%;height:46px;border:2px solid var(--violett);background:none;color:var(--violett);font:800 1.1rem Tektur;cursor:pointer}
+#liste button.da{background:var(--violett);color:#fff}
+#liste button.aktiv{background:var(--orange);border-color:var(--orange);color:var(--tinte)}
+.aktionen{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem}
+.aktionen button{font:700 1rem Tektur;padding:.85rem 1.1rem;border:0;cursor:pointer;background:var(--violett);color:#fff}
+.aktionen button:hover{background:var(--tinte)}
+.aktionen a{font-weight:700;color:var(--violett);padding:.6rem 0}
+/* Ausführliche Anleitung unter der Bühne */
+.heft{position:relative;z-index:2;max-width:78rem;margin:0 auto;padding:4rem clamp(1rem,3vw,2.5rem) 2rem;display:grid;grid-template-columns:repeat(12,1fr);gap:1.75rem;align-items:start;outline:0}
+.blatt{background:var(--weiss);padding:clamp(1.4rem,3vw,2.6rem);clip-path:polygon(0 0,calc(100% - 40px) 0,100% 40px,100% 100%,40px 100%,0 calc(100% - 40px))}
+.blatt h2{font-size:clamp(1.7rem,3.4vw,2.7rem);margin-bottom:1rem}
+.blatt h3{font-size:1.15rem;margin:1.4rem 0 .5rem}
+.blatt p{max-width:62ch}
+.blatt p+p{margin-top:.8rem}
+.blatt :focus-visible{outline-color:var(--violett)}
+.ich{grid-column:1/8;background:var(--gelb)}
+.sticker{grid-column:1/-1}
+.sticker .text{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem;align-items:start}
+.sticker h2{grid-column:1/-1}
+.sticker .bau-liste{grid-column:2;grid-row:2/5}
+.sticker .bau-liste h3{margin-top:0}
+.sticker ul{padding-left:1.2rem}
+.sticker li{margin-bottom:.4rem}
+.sticker li::marker{color:var(--orange)}
+.stack{margin-top:1.2rem;font-weight:700}
+.sticker .knopf{display:inline-block;margin-top:.5rem;background:var(--violett);color:#fff;font-weight:700;padding:.85rem 1.1rem;text-decoration:none}
+.sticker .knopf:hover{background:var(--tinte)}
+.cluster{grid-column:1/8;background:var(--violett);color:#fff}
+.cluster .schritte{display:block;padding-left:1.4rem;margin:1.2rem 0 0;list-style:decimal}
+.schritte li{margin-bottom:.8rem;padding-left:.4rem}
+.schritte li::marker{color:var(--gelb);font-weight:800}
+.hobbys{grid-column:8/-1}
+dl div{margin-bottom:.9rem}
+dt{font-weight:800}
+dd{margin:.2rem 0 0}
+footer{grid-column:1/-1;color:#fff;font-size:1.25rem;padding:1rem 0 2rem}
+#sticker-app,#cluster{scroll-margin-top:1rem}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:800px){
+ header{font-size:clamp(.8rem,3.6vw,.95rem);white-space:nowrap}
+ header nav{gap:.9rem}
+ h1{font-size:18vw;top:3.4rem}
+ .bau{display:flex;flex-direction:column;align-items:stretch;padding-bottom:1rem}
+ #buehne{position:relative;inset:auto;height:max(200px,calc(100svh - 31rem));margin:14vw -1rem 0}
+ .anleitung{padding:1.1rem 1.2rem 1.2rem}
+ #info{min-height:12.2rem;font-size:1rem;line-height:1.42}
+ .anleitung h2{font-size:1.4rem;margin-bottom:.4rem}
+ .heft{display:block;padding-top:2rem}
+ .blatt,.heft footer{margin-bottom:1.25rem}
+ .sticker .text{display:block}
+ .sticker .bau-liste{margin-top:1.4rem}
+}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Zur Startseite</a><nav aria-label="Profile"><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
+<h1>Tim Hötzel</h1>
+<main>
+<div class="bau">
+ <div id="buehne" tabindex="0" role="img" aria-label="3D-Bausatz eines Roboters. Mit den Pfeiltasten links und rechts drehen."></div>
+ <section class="anleitung" aria-label="Bauanleitung">
+  <div id="info" aria-live="polite"></div>
+  <ol id="liste" aria-label="Bauteile"></ol>
+  <div class="aktionen"><button id="weiter">Erstes Teil anbauen</button><button id="zurueck" hidden>Zerlegen</button><a id="allesknopf" href="#alles">Alles zeigen</a></div>
+ </section>
+</div>
+
+<div id="alles" class="heft" tabindex="-1">
+ <section class="blatt ich">
+  <h2>Kurz zu mir</h2>
+  <p>Ich studiere Wirtschaftsinformatik im Master an der HTW Berlin. Am liebsten baue ich Projekte, die nicht nur auf dem Papier funktionieren, sondern jeden Tag laufen: Container, Netz, Security und eine App, die Menschen wirklich benutzen.</p>
+  <p>Gerade im Fokus: IT-Controlling, Enterprise Architecture Management und Threat Modeling mit STRIDE.</p>
+ </section>
+
+ <article class="blatt sticker" id="sticker-app">
+  <div class="text">
+   <h2>Sticker-Druck-App</h2>
+   <p>Aus einem alten Mini-PC wurde ein Homeserver, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, und sie kommen als Sticker auf einen Etikettenbogen aus meinem Laserdrucker.</p>
+   <div class="bau-liste"><h3>Was ich gebaut habe</h3>
+   <ul>
+    <li>Flask-App mit Einladungen, Wochenkontingent, Freigabe und Bild-Editor</li>
+    <li>Druck über CUPS, den Bogen plane ich per Drag & Drop</li>
+    <li>Docker Compose, nginx mit TLS, CSP und Login-Drosselung</li>
+    <li>Gehärtete Container, automatische Updates, Trivy-Scan und 27 Tests</li>
+   </ul></div>
+   <p class="stack">Python, Flask, SQLite, Docker Compose, nginx, CUPS, Debian</p>
+   <p><a class="knopf" href="../sticker/index.html">Stickerbogen ausprobieren</a></p>
+  </div>
+ </article>
+
+ <article class="blatt cluster" id="cluster">
+  <h2>Minikube, Terraform, Argo CD</h2>
+  <p>Infrastructure as Code und GitOps im Kleinen.</p>
+  <ol class="schritte">
+   <li><strong>Terraform</strong> setzt einen Kubernetes-Cluster mit Minikube auf und installiert Argo CD.</li>
+   <li><strong>Argo CD</strong> deployt eine nginx-App per Helm-Chart.</li>
+   <li><strong>Git</strong> bestimmt ab jetzt alles: Jede Änderung landet automatisch im Cluster.</li>
+  </ol>
+ </article>
+
+ <section class="blatt hobbys">
+  <h2>Handwerk</h2>
+  <dl>
+   <div><dt>Modellbau</dt><dd>Gundam, früher vor allem Lego Star Wars</dd></div>
+   <div><dt>Papier und Ton</dt><dd>Papierschnitte und Arbeiten aus lufttrocknendem Ton</dd></div>
+   <div><dt>Knoten</dt><dd>Geknüpfte Anhänger</dd></div>
+   <div><dt>Dazu</dt><dd>Malen, Bücher und Mangas</dd></div>
+  </dl>
+ </section>
+
+ <footer><p>Schreib mir auf <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a>.</p></footer>
+</div>
+</main>
+<script src="../vendor/three.min.js"></script>
+<script>
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = id => document.getElementById(id), buehne=$('buehne');
+const teile = [
+ {name:'Rumpf', von3:[0,0,1], rahmen:[0,-.45], soll:[0,.55,0], h:'Rumpf: mein Homeserver', t:'<p>Ein alter Mini-PC, auf dem meine eigene Web-App läuft. Debian, Docker Compose, nginx mit TLS, gehärtete Container.</p>'},
+ {name:'Kopf', von3:[0,.75,0], rahmen:[0,1.65], soll:[0,1.98,0], h:'Kopf: Wirtschaftsinformatik', t:'<p>Ich studiere im Master an der HTW Berlin. Gerade im Fokus: IT-Controlling, Enterprise Architecture Management und Threat Modeling mit STRIDE.</p>'},
+ {name:'Rechter Arm', von3:[-.75,0,0], rahmen:[-1.75,1.6], soll:[-1.32,.6,0], h:'Rechter Arm: Sticker-Drucker', t:'<p>Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p><p><a href="#sticker-app">Mehr zur Sticker-App</a> oder <a href="../sticker/index.html">selbst Sticker kleben</a></p>'},
+ {name:'Linker Arm', von3:[.75,0,0], rahmen:[1.75,1.6], soll:[1.32,.6,0], h:'Linker Arm: Steuerrad', t:'<p>Terraform setzt einen Kubernetes-Cluster auf und installiert Argo CD. Danach landet jede Änderung im Git automatisch im Cluster.</p><p><a href="#cluster">Mehr zum Projekt</a></p>'},
+ {name:'Rechtes Bein', von3:[0,-.75,0], rahmen:[-1.75,-.45], soll:[-.52,-1.42,0], h:'Rechtes Bein: Motorrad', t:'<p>Fahre ich in meiner Freizeit.</p>'},
+ {name:'Linkes Bein', von3:[0,-.75,0], rahmen:[1.75,-.45], soll:[.52,-1.42,0], h:'Linkes Bein: Bouldern und Calisthenics', t:'<p>Das Knie ist ein Klettergriff. Der Rest ist Training mit dem eigenen Körper.</p><p><a href="../index.html">Selbst klettern</a></p>'},
+ {name:'Rucksack', rahmen:[0,-2.35], soll:[.3,.75,-.72], dreh:Math.PI/2, solldreh:-.3, von3:[0,0,-.9], h:'Rucksack: Surfbrett', t:'<p>Das letzte Teil. Kommt mit, sobald irgendwo Wellen sind.</p>'}
+];
+const anfang = '<h2>Bau mich zusammen.</h2><p>Sieben Teile stecken noch im Gussrahmen. Jedes gehört zu meinem Leben. Brich sie im Bild heraus oder nimm den Knopf.</p>';
+const fertig = '<p><strong>Fertig gebaut.</strong> Mehr gibt es auf <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a>.</p>';
+
+/* ---------- Anleitung: funktioniert auch ohne 3D ---------- */
+let szene3d = null;
+teile.forEach((t,i)=>{
+ const li=document.createElement('li'); li.innerHTML=`<button aria-label="Teil ${i+1}: ${t.name}" title="${t.name}">${i+1}</button>`;
+ t.knopf=li.firstChild; t.knopf.onclick=()=>bauen(t); $('liste').append(li);
+});
+function bauen(t){
+ const neu=!t.da; t.da=true;
+ const alle=teile.every(x=>x.da);
+ $('info').innerHTML=`<h2>${t.h}</h2>${t.t}${alle?fertig:''}`;
+ teile.forEach(x=>{x.knopf.className=x===t?'aktiv':x.da?'da':''; x===t?x.knopf.setAttribute('aria-current','true'):x.knopf.removeAttribute('aria-current');});
+ $('weiter').hidden=alle; $('weiter').textContent='Nächstes Teil'; $('zurueck').hidden=!alle;
+ if(neu) szene3d?.stecken(t,alle);
+}
+function allesBauen(){
+ const rest=teile.filter(t=>!t.da);
+ rest.forEach((t,i)=>{t.da=true;szene3d?.stecken(t,i===rest.length-1,i*160)});
+ teile.forEach(t=>{t.knopf.className='da';t.knopf.removeAttribute('aria-current')});
+ $('info').innerHTML='<h2>Fertig gebaut.</h2><p>Tipp ein Teil an, um noch einmal zu lesen, wofür es steht.</p>';
+ $('weiter').hidden=true; $('zurueck').hidden=false;
+}
+$('allesknopf').onclick=allesBauen; // der Link springt danach selbst nach unten
+function zerlegen(){
+ teile.forEach(t=>{t.da=false;t.knopf.className='';t.knopf.removeAttribute('aria-current')});
+ $('info').innerHTML=anfang; $('weiter').hidden=false; $('weiter').textContent='Erstes Teil anbauen'; $('zurueck').hidden=true;
+ szene3d?.zurueck();
+}
+$('weiter').onclick=()=>{bauen(teile.find(t=>!t.da)); if($('weiter').hidden) $('zurueck').focus();};
+$('zurueck').onclick=()=>{zerlegen();$('weiter').focus();};
+$('info').innerHTML=anfang;
+
+/* ---------- 3D ---------- */
+function starte3d(){
+ const T=THREE, renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); buehne.append(renderer.domElement);
+ const szene=new T.Scene(), kamera=new T.PerspectiveCamera(28,1,.1,100);
+ szene.add(new T.HemisphereLight(0xffffff,0x4d8f80,2.1));
+ const sonne=new T.DirectionalLight(0xffffff,2.6); sonne.position.set(-4,7,8); szene.add(sonne);
+ const F={weiss:0xf7f7ff,violett:0x5a3cf2,orange:0xff6a13,gelb:0xffd426,dunkel:0x2a2450,rosa:0xff7fc0,gruen:0x7dffb8};
+ const mat={}; for(const k in F) mat[k]=new T.MeshStandardMaterial({color:F[k],roughness:.42});
+ const kante=new T.LineBasicMaterial({color:0x17123a});
+ function mesh(geo,f,x=0,y=0,z=0,kanten=true){const m=new T.Mesh(geo,mat[f]);m.position.set(x,y,z);if(kanten)m.add(new T.LineSegments(new T.EdgesGeometry(geo,35),kante));return m;}
+ // Block mit schrägen Ecken, c = Größe der Schräge
+ function block(b,h,t,f,x,y,z,c=.09){
+  const s=new T.Shape(),B=b/2,H=h/2;
+  s.moveTo(-B+c,-H);s.lineTo(B-c,-H);s.lineTo(B,-H+c);s.lineTo(B,H-c);s.lineTo(B-c,H);s.lineTo(-B+c,H);s.lineTo(-B,H-c);s.lineTo(-B,-H+c);s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:t,bevelEnabled:false});g.translate(0,0,-t/2);return mesh(g,f,x,y,z);
+ }
+ const schraube=new T.CylinderGeometry(.035,.035,.03,6).rotateX(Math.PI/2);
+ const schrauben=(g,orte,z)=>orte.forEach(([x,y])=>g.add(mesh(schraube,'dunkel',x,y,z,false)));
+ const rolle=(r,l,f,x,y,z,achse='z')=>{const g=new T.CylinderGeometry(r,r,l,28);achse==='z'?g.rotateX(Math.PI/2):achse==='x'&&g.rotateZ(Math.PI/2);return mesh(g,f,x,y,z);};
+ const ring=(r,d,f,x,y,z)=>mesh(new T.TorusGeometry(r,d,12,36),f,x,y,z,false);
+ const bau={
+  'Rumpf':g=>{g.add(block(1.55,1.05,.95,'violett',0,.3,0,.2),block(1.12,.62,1.06,'dunkel',0,.32,.03),block(.92,.42,.1,'weiss',0,.36,.56),
+    block(.13,.13,.05,'gruen',.32,.36,.63,.02),block(.38,.08,.05,'dunkel',-.18,.4,.63,.02),block(.38,.08,.05,'dunkel',-.18,.28,.63,.02),
+    block(.8,.4,.7,'weiss',0,-.4,0),block(1.15,.3,.8,'orange',0,-.7,0),block(.42,.25,.7,'dunkel',0,.92,0));
+    for(const v of[-1,1]){g.add(block(.2,.34,.98,'orange',v*.62,.42,.04,.05));for(let i=0;i<3;i++)g.add(block(.13,.03,.04,'dunkel',v*.62,.33+i*.09,.54,.01));
+     g.add(rolle(.15,.3,'dunkel',v*.36,.1,-.6),rolle(.1,.32,'orange',v*.36,.1,-.62));schrauben(g,[[v*.4,.52],[v*.4,.2]],.615);}},
+  'Kopf':g=>{g.add(block(.8,.72,.75,'weiss',0,0,0,.18),block(.62,.17,.1,'gelb',0,.05,.38,.05),block(.3,.2,.16,'orange',0,-.24,.38,.05),block(.18,.55,.7,'violett',0,.3,.02,.05),block(.44,.05,.04,'dunkel',0,.05,.44,.01));
+    for(const v of[-1,1])g.add(block(.05,.16,.05,'dunkel',v*.24,-.25,.38,.01),block(.12,.12,.2,'orange',v*.3,.28,.32,.03));
+    for(const v of[-1,1]){g.add(rolle(.17,.16,'dunkel',v*.46,0,0,'x'));const a=block(.08,.62,.08,'orange',v*.5,.38,0,.03);a.rotation.z=-v*.25;g.add(a);}},
+  'Rechter Arm':g=>{g.add(block(.72,.62,.85,'orange',0,.38,0,.16),block(.36,.5,.4,'dunkel',0,-.1,0),rolle(.13,.5,'orange',0,-.12,0,'x'),block(.5,.12,.9,'weiss',0,.52,0,.03),block(.76,.07,.5,'dunkel',0,.3,0,.02),block(.66,.72,.8,'weiss',-.05,-.65,.1,.08),block(.52,.1,.1,'dunkel',-.05,-.5,.5,.02),block(.44,.42,.03,'gelb',-.05,-.76,.55,.02),block(.2,.2,.03,'rosa',-.05,-.76,.58,.05),block(.1,.06,.03,'gruen',.18,-.38,.515,.01));schrauben(g,[[-.31,-.38],[-.31,-.92],[.21,-.92]],.51);},
+  'Linker Arm':g=>{g.add(block(.72,.62,.85,'orange',0,.38,0,.16),block(.36,.5,.4,'dunkel',0,-.1,0),rolle(.13,.5,'orange',0,-.12,0,'x'),block(.5,.12,.9,'weiss',0,.52,0,.03),block(.76,.07,.5,'dunkel',0,.3,0,.02),block(.5,.62,.55,'weiss',0,-.6,0));
+    const r=new T.Group();r.add(ring(.52,.08,'gelb',0,0,0),rolle(.16,.16,'violett',0,0,0));for(let i=0;i<7;i++){const s=block(.07,1.24,.07,'gelb',0,0,0,.02);s.scale.y=.5;s.position.set(Math.sin(i/7*6.283)*.33,Math.cos(i/7*6.283)*.33,0);s.rotation.z=-i/7*6.283;r.add(s);}
+    r.position.set(.12,-.55,.42);r.rotation.y=.3;g.add(r);},
+  'Rechtes Bein':g=>{g.add(rolle(.17,.62,'orange',0,.42,0,'x'),block(.5,.14,.12,'orange',0,-.8,.75,.03),block(.3,.36,.06,'weiss',0,-.22,.38,.05),block(.6,.05,.04,'dunkel',0,-.5,.36,.01),block(.5,.7,.5,'dunkel',0,.6,0),block(.72,.95,.72,'weiss',0,-.12,0,.16),block(.5,.3,.14,'violett',0,.24,.4),block(.82,.36,1.15,'violett',0,-.8,.16));
+    const r=new T.Group();r.add(ring(.36,.12,'dunkel',0,0,0),rolle(.24,.1,'orange',0,0,0),rolle(.08,.2,'gelb',0,0,0));r.position.set(-.5,-.4,.05);r.rotation.y=-1.05;g.add(r);},
+  'Linkes Bein':g=>{g.add(rolle(.17,.62,'orange',0,.42,0,'x'),block(.5,.14,.12,'orange',0,-.8,.75,.03),block(.3,.36,.06,'weiss',0,-.22,.38,.05),block(.6,.05,.04,'dunkel',0,-.5,.36,.01),block(.5,.7,.5,'dunkel',0,.6,0),block(.72,.95,.72,'weiss',0,-.12,0,.16),block(.82,.36,1.15,'violett',0,-.8,.16));
+    const k=mesh(new T.SphereGeometry(.33,20,14),'rosa',0,.22,.36,false);k.scale.set(1.15,.85,.7);g.add(k,rolle(.07,.06,'dunkel',0,.24,.6));},
+  'Rucksack':g=>{const s=new T.Shape();s.moveTo(0,1.85);s.bezierCurveTo(.62,1.1,.55,-1.1,.24,-1.6);s.lineTo(-.24,-1.6);s.bezierCurveTo(-.55,-1.1,-.62,1.1,0,1.85);
+    const b=new T.ExtrudeGeometry(s,{depth:.12,bevelEnabled:false,curveSegments:20});b.translate(0,0,-.06);g.add(mesh(b,'gelb'),block(.12,3,.02,'orange',0,-.05,.07,.02),block(.12,3,.02,'orange',0,-.05,-.07,.02));}
+ };
+ const roboter=new T.Group(), rahmen=new T.Group(); szene.add(roboter,rahmen);
+ // Gussrahmen
+ const G=(b,h,x,y)=>rahmen.add(block(b,h,.14,'violett',x,y,0,.04));
+ G(5.5,.14,0,2.85);G(5.5,.14,0,-2.98);G(5.5,.14,0,.55);G(5.5,.14,0,-1.6);G(.14,5.9,-2.7,-.07);G(.14,5.9,2.7,-.07);G(.14,4.5,-.87,.6);G(.14,4.5,.87,.6);
+ for(const x of[-1.75,0,1.75]) for(const y of[2.7,.7,.4,-1.45]) rahmen.add(rolle(.045,.26,'violett',x,y,0,'y'));
+ for(const x of[-2.35,2.35]) rahmen.add(rolle(.045,.6,'violett',x,-2.35,0,'x'));
+
+ // Teile liegen direkt in der Szene; Start und Ziel kommen aus ihren beiden Gruppen.
+ teile.forEach(t=>{t.g=new T.Group();bau[t.name](t.g);t.g.traverse(o=>o.userData.teil=t);
+  t.a=new T.Object3D();t.a.position.set(...t.rahmen,0);t.a.rotation.z=t.dreh||0;t.a.scale.setScalar(t.name==='Rucksack'?.92:.8);rahmen.add(t.a);
+  t.b=new T.Object3D();t.b.position.set(...t.soll);t.b.rotation.z=t.solldreh||0;roboter.add(t.b);
+  t.p=0;t.von=0;t.nach=0;t.t0=0;szene.add(t.g);});
+ const arm=teile[2]; let winken=0,dreh=-.35,zeichnen=true,stoss=0;
+ const funken=new T.Group();funken.visible=false;szene.add(funken);
+ for(let i=0;i<10;i++){const f=block(.07,.42,.07,i%2?'gelb':'weiss',0,0,0,.02);f.rotation.z=-i/10*6.283;funken.add(f);}
+ const DAUER=1150, spanne=(k,a,b)=>Math.min(1,Math.max(0,(k-a)/(b-a))), weich=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, weg=new T.Vector3();
+ function einrasten(t,jetzt){stoss=jetzt;t.b.getWorldPosition(funken.position);funken.position.z+=1;}
+ const pa=new T.Vector3(),pb=new T.Vector3(),qa=new T.Quaternion(),qb=new T.Quaternion(),sa=new T.Vector3(),sb=new T.Vector3();
+ function bild(jetzt){
+  requestAnimationFrame(bild);
+  let laeuft=false;
+  teile.forEach(t=>{ if(t.p!==t.nach){const k=ruhig.matches?1:Math.min(1,Math.max(0,(jetzt-t.t0)/DAUER));const alt=t.p;t.p=t.von+(t.nach-t.von)*k;laeuft=true;if(t.nach===1&&alt<.88&&t.p>=.88&&!ruhig.matches)einrasten(t,jetzt);} });
+  if(winken){const k=ruhig.matches?1:spanne(jetzt,winken,winken+700);arm.b.rotation.z=-2.5*k*k*(3-2*k);arm.b.position.set(-1.32-.1*k,.6+.65*k,0);laeuft=true;if(k===1)winken=0;}
+  if(!laeuft&&!zeichnen) return; zeichnen=false;
+  const s=stoss?spanne(jetzt-stoss,0,380):1; if(s===1)stoss=0; else zeichnen=true;
+  funken.visible=s<1; funken.children.forEach((f,i)=>{const a=i/10*6.283,w=.55+s*.9;f.position.set(Math.sin(a)*w,Math.cos(a)*w,0);f.scale.setScalar(1-s);});
+  roboter.rotation.y=dreh; roboter.position.y=.1-Math.sin(s*Math.PI*3)*(1-s)*.11; szene.updateMatrixWorld();
+  teile.forEach(t=>{
+   t.a.matrixWorld.decompose(pa,qa,sa);t.b.matrixWorld.decompose(pb,qb,sb);
+   const k=t.p,e=weich(spanne(k,.16,.74)); // bis .16 herausbrechen, ab .82 einrasten
+   weg.set(...t.von3).multiplyScalar((1-spanne(k,.82,.88))).applyQuaternion(roboter.quaternion);pb.add(weg);
+   t.g.position.lerpVectors(pa,pb,e);t.g.position.z+=Math.sin(e*Math.PI)*2.2;
+   t.g.quaternion.slerpQuaternions(qa,qb,e);t.g.scale.lerpVectors(sa,sb,e);
+   if(k>0&&k<.16)t.g.rotateZ(Math.sin(k*75)*.13);
+  });
+  renderer.render(szene,kamera);
+ }
+ function groesse(){
+  const b=buehne.clientWidth,h=buehne.clientHeight,schmal=b/h<1.25;
+  roboter.position.set(schmal?-1.75:-2.35,.1,schmal?1:.5);
+  rahmen.position.set(schmal?1.75:2.75,0,schmal?-1.6:-.4);rahmen.rotation.y=-.32;
+  const breite=schmal?8.4:11.2, hoehe=7.3, tan=Math.tan(14*Math.PI/180);
+  kamera.aspect=b/h;kamera.position.set(0,.5,Math.max(hoehe/2/tan,breite/2/tan/(b/h))+1);kamera.lookAt(0,-.05,0);kamera.updateProjectionMatrix();
+  renderer.setSize(b,h);zeichnen=true;
+ }
+ new ResizeObserver(groesse).observe(buehne);groesse();requestAnimationFrame(bild);
+
+ const strahl=new T.Raycaster();let start=null;
+ function treffer(e){const r=buehne.getBoundingClientRect();strahl.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),kamera);return strahl.intersectObjects(teile.map(t=>t.g),true)[0]?.object.userData.teil;}
+ buehne.addEventListener('pointerdown',e=>{start={x:e.clientX,y:e.clientY,d:dreh};buehne.setPointerCapture(e.pointerId);});
+ buehne.addEventListener('pointermove',e=>{if(start){dreh=start.d+(e.clientX-start.x)*.01;zeichnen=true;}else buehne.classList.toggle('teil',!!treffer(e));});
+ buehne.addEventListener('pointerup',e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<6){const t=treffer(e);if(t)bauen(t);}start=null;});
+ buehne.addEventListener('pointercancel',()=>start=null);
+ buehne.addEventListener('keydown',e=>{const r={ArrowLeft:-.2,ArrowRight:.2}[e.key];if(r){dreh+=r;zeichnen=true;e.preventDefault();}});
+ return {
+  stecken(t,alle,spaeter=0){t.von=t.p;t.nach=1;t.t0=performance.now()+spaeter;if(alle)winken=performance.now()+DAUER+250+spaeter;},
+  zurueck(){winken=0;stoss=0;arm.b.rotation.z=0;arm.b.position.set(...arm.soll);teile.forEach((t,i)=>{t.von=t.p;t.nach=0;t.t0=performance.now()+i*60;});zeichnen=true;}
+ };
+}
+try{ szene3d=starte3d(); }catch(e){ buehne.textContent='Dein Browser zeigt hier kein 3D. Die Anleitung funktioniert trotzdem.'; buehne.style.cssText+=';color:#fff;padding:7rem 1.5rem'; }
+</script>
+</body>
+</html>

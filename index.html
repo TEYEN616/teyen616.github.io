@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tim Hötzel, Wirtschaftsinformatik in Berlin</title>
+<meta name="description" content="Tim Hötzel studiert Wirtschaftsinformatik im Master an der HTW Berlin. Projekte, Handwerk und Kontakt.">
+<script>if(location.hash!=='#text')document.documentElement.classList.add('wand')</script>
+<style>
+@font-face{font-family:Familjen;src:url(vendor/fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--stein:#dfe3e6;--tinte:#14181c;--seil:#f0a500;--rand:clamp(1.1rem,4vw,3.5rem)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--stein);color:var(--tinte);font:450 1.125rem/1.55 Familjen,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration-color:var(--seil);text-decoration-thickness:3px;text-underline-offset:.3em}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--tinte);outline-offset:4px}
+canvas{position:fixed!important;inset:0;z-index:0}
+header{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:1.6rem var(--rand) 2.4rem;background:linear-gradient(var(--stein) 55%,transparent);pointer-events:none}
+header a{pointer-events:auto}
+header a{text-decoration:none;padding:.3rem 0}
+header a:hover{text-decoration:underline;text-decoration-color:var(--seil);text-decoration-thickness:3px}
+header>a{font-weight:700}
+nav{display:flex;gap:1.6rem}
+h1,h2{font-weight:600;text-wrap:balance}
+h1{font-size:clamp(3.4rem,8.2vw,7.6rem);line-height:.92;letter-spacing:-.045em}
+h2{font-size:clamp(1.9rem,4vw,3.6rem);line-height:1.02;letter-spacing:-.03em;margin-bottom:1.3rem}
+.lead{font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.4;margin-top:1.8rem;max-width:30rem}
+p+p{margin-top:.9rem}
+dl{margin-top:1.6rem;display:grid;grid-template-columns:9.5rem 1fr;gap:.55rem 1.1rem;font-size:1.05rem}
+dt{font-weight:700}
+dd{margin:0}
+dl+p{margin-top:1.6rem}
+/* Bedienung */
+#pult{position:fixed;z-index:3;left:var(--rand);bottom:1.4rem;display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center;max-width:calc(100% - 2*var(--rand));background:var(--stein)}
+#pult button{font:650 1.05rem Familjen,sans-serif;color:var(--tinte);background:var(--stein);border:0;border-bottom:3px solid transparent;padding:.55rem 0 .35rem;cursor:pointer}
+#pult button:hover{border-color:var(--tinte)}
+#pult #weiter{border-color:var(--seil)}
+#pult [hidden]{display:none}
+#pult[hidden]{display:none}
+/* Am Gipfel groß in der Bildmitte: „Abseilen“. In der Textansicht als Textknopf am unteren Rand: zurück an die Wand */
+#mitte{position:fixed;z-index:4;left:50%;top:50%;translate:-50% -50%;font:650 clamp(1.35rem,2.2vw,1.8rem)/1.1 Familjen,sans-serif;white-space:nowrap;color:var(--tinte);background:var(--seil);border:0;padding:1.15rem 2rem 1.05rem;cursor:pointer;animation:auf .5s cubic-bezier(.2,1.5,.4,1)}
+#mitte:not(.zurueck){font-size:clamp(1.8rem,3vw,2.6rem);padding:1.3rem 2.4rem 1.2rem}
+#mitte[hidden]{display:none}
+#mitte:hover{background:var(--tinte);color:var(--stein)}
+#mitte.zurueck{top:auto;bottom:1.2rem;translate:-50% 0;font-size:1.25rem;background:var(--stein);border-bottom:3px solid var(--seil);padding:.6rem .2rem .35rem;animation:blinken 2s ease-in-out infinite}
+#mitte.zurueck:hover{color:var(--tinte);border-color:var(--tinte)}
+#mitte.zurueck:is(:hover,:focus-visible){animation:none}
+@keyframes auf{from{scale:.3;opacity:0}}
+@keyframes blinken{50%{color:#14181c80;border-color:#f0a50040}}
+@media(max-width:1000px){.wand #kontakt{justify-content:flex-start;padding-top:16vh}#mitte:not(.zurueck){top:44%}}
+@media(prefers-reduced-motion:reduce){#mitte,#mitte.zurueck{animation:none}}
+#hinweis{position:absolute;bottom:calc(100% + .5rem);white-space:nowrap;font-weight:600;background:var(--stein)}
+#glieder{display:flex;gap:.4rem}
+#pult #glieder button{background:#fff;border:2px solid var(--tinte);padding:.55rem .8rem}
+#pult #glieder button[aria-pressed=true]{background:var(--seil)}
+kbd{font:inherit;opacity:.6;margin-right:.35rem}
+.zieht{user-select:none;-webkit-user-select:none;cursor:grabbing}
+/* Kletterroute: beginnt unten, der erste Abschnitt im Code liegt am Boden */
+.wand main{position:relative;z-index:1;display:flex;flex-direction:column-reverse}
+.wand section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:6rem var(--rand) 7.5rem}
+.wand section>div{width:min(39vw,35rem)}
+/* Textansicht: dieselben Inhalte von oben nach unten, auch ohne JavaScript */
+html:not(.wand):not(.gelandet) :is(canvas,#mitte,#weiter,#modus,#glieder,#hinweis){display:none}
+html:not(.wand) body{display:flex;flex-direction:column}
+html:not(.wand) header{position:static;padding-bottom:1rem}
+html:not(.wand) #pult{position:static;padding:0 var(--rand);background:none}
+html:not(.wand) main{order:1}
+html:not(.wand) #lesen{border-color:var(--seil)}
+html:not(.wand) main{padding:2rem var(--rand) 7rem;max-width:56rem}
+html:not(.wand) section{padding:2.2rem 0}
+html:not(.wand) h1{font-size:clamp(3rem,7vw,5rem)}
+html:not(.wand) h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:.9rem}
+@media(max-width:760px){
+ body{font-size:1.02rem;line-height:1.48}
+ header{padding-block:1rem 1.8rem;font-size:.98rem}
+ nav{gap:1rem}
+ h1{font-size:18.5vw}
+ .wand section{padding-top:5rem}
+ .wand section>div{width:calc(100% - 118px)}
+ .wand h2{font-size:clamp(1.65rem,7.4vw,2.2rem);margin-bottom:.9rem;hyphens:auto}
+ dl{grid-template-columns:1fr;gap:0;font-size:1rem;margin-top:1rem}
+ dd{margin-bottom:.55rem}
+ #pult{gap:.3rem 1rem;left:0;right:0;bottom:0;max-width:none;padding:.5rem var(--rand) .8rem;background:var(--stein)}
+ #pult button{font-size:clamp(.9rem,4vw,1rem)}
+ #hinweis{position:static;flex-basis:100%;white-space:normal}
+ kbd{display:none}
+ #glieder{gap:.3rem;flex-basis:100%}
+ #pult #glieder button{flex:1;padding:.5rem .3rem;font-size:.92rem;line-height:1.1}
+}
+/* Textansicht nach dem Abseilen: der Start bleibt genau, wo er an der Wand war, darunter geht der Text weiter */
+html.gelandet header{position:fixed;padding-bottom:2.4rem}
+html.gelandet #pult{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:.5rem var(--rand) .8rem;background:var(--stein)}
+html.gelandet main{position:relative;z-index:1;padding:0 0 7rem;max-width:none}
+html.gelandet section{padding:2.2rem var(--rand);scroll-margin-top:2.6rem}
+html.gelandet section>div{max-width:49rem}
+html.gelandet #start{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:6rem var(--rand) 7.5rem;scroll-margin:0}
+html.gelandet :is(#start,#studium)>div{width:min(39vw,35rem)}
+html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
+@media(max-width:760px){
+ html.gelandet header{padding-bottom:1.8rem}
+ html.gelandet #start{padding-top:5rem}
+ html.gelandet :is(#start,#studium)>div{width:calc(100% - 118px)}
+ html.gelandet h1{font-size:18.5vw}
+}
+</style>
+</head>
+<body>
+<header><a href="#start">Tim Hötzel</a><nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#kontakt">Kontakt</a><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
+<main id="wand">
+ <section id="start"><div><h1>Tim Hötzel</h1><p class="lead">Master Wirtschaftsinformatik an der HTW Berlin. Ich baue Systeme, die jeden Tag laufen.</p></div></section>
+ <section id="studium"><div><h2>Studium</h2><p>Wirtschaftsinformatik im Master an der HTW Berlin. Gerade beschäftigen mich drei Themen:</p>
+  <dl><dt>Steuern</dt><dd>IT-Controlling</dd><dt>Ordnen</dt><dd>Enterprise Architecture Management</dd><dt>Absichern</dt><dd>Threat Modeling mit STRIDE</dd></dl></div></section>
+ <section id="projekte"><div><h2>Homeserver und Sticker-App</h2><p>Aus einem alten Mini-PC wurde ein Server, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p>
+  <dl><dt>Anwendung</dt><dd>Python, Flask und SQLite, mit Einladungen, Freigabe und Bild-Editor</dd><dt>Betrieb</dt><dd>Debian, Docker Compose, nginx mit TLS, Druck über CUPS</dd><dt>Sicherheit</dt><dd>Gehärtete Container, Login-Drosselung, Trivy-Scan, 27 Tests</dd></dl>
+  <p><a href="sticker/index.html">Stickerbogen ausprobieren</a></p></div></section>
+ <section id="gitops"><div><h2>Kubernetes mit GitOps</h2><p>Infrastruktur als Code, im Kleinen durchgespielt.</p>
+  <dl><dt>Terraform</dt><dd>Setzt mit Minikube einen Cluster auf und installiert Argo CD</dd><dt>Argo CD</dt><dd>Deployt eine nginx-App per Helm-Chart</dd><dt>Git</dt><dd>Jede Änderung landet automatisch im Cluster</dd></dl></div></section>
+ <section id="handwerk"><div><h2>Handwerk</h2><p>Was ich am Rechner mag, mag ich auch am Tisch: ein Teil nach dem anderen, bis es passt.</p>
+  <dl><dt>Modellbau</dt><dd>Gundam, früher vor allem Lego Star Wars</dd><dt>Papier und Ton</dt><dd>Papierschnitte und Arbeiten aus lufttrocknendem Ton</dd><dt>Knoten</dt><dd>Geknüpfte Anhänger</dd><dt>Dazu</dt><dd>Malen, Bücher und Mangas</dd></dl>
+  <p><a href="bausatz/index.html">Bausatz in 3D öffnen</a></p></div></section>
+ <section id="bewegung"><div><h2>Bewegung</h2><p>Zum Ausgleich bouldere ich, gehe surfen und trainiere Calisthenics. Motorrad fahre ich auch.</p></div></section>
+ <section id="kontakt"><div><h2>Kontakt</h2><p>Am besten bin ich über <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a> erreichbar.</p></div></section>
+</main>
+<button id="mitte" hidden>Abseilen</button>
+<div id="pult">
+ <p id="hinweis" aria-live="polite" hidden></p>
+ <div id="glieder" role="group" aria-label="Hand oder Fuß wählen" hidden><button aria-pressed="false" aria-keyshortcuts="q"><kbd>Q</kbd>Hand links</button><button aria-pressed="false" aria-keyshortcuts="e"><kbd>E</kbd>Hand rechts</button><button aria-pressed="false" aria-keyshortcuts="a"><kbd>A</kbd>Fuß links</button><button aria-pressed="false" aria-keyshortcuts="d"><kbd>D</kbd>Fuß rechts</button></div>
+ <button id="weiter">Losklettern</button>
+ <button id="modus">Selbst steuern</button>
+ <button id="lesen" hidden>Als Text lesen</button>
+</div>
+<script src="vendor/p5.min.js"></script>
+<script>
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const wand = document.getElementById('wand'), html = document.documentElement;
+const STEIN='#dfe3e6', TINTE='#14181c', SEIL='#f0a500', GRIFF='#76828b';
+let H,W,V,S,N=wand.children.length,schmal,m,griffe=[],oberkante=[],k,modus='auto',felsen=new Map();
+
+/* ---------- Seite ---------- */
+history.scrollRestoration='manual';
+const ende = () => html.scrollHeight;
+const unten = () => { if(html.classList.contains('wand')&&!location.hash) scrollTo({top:ende(),behavior:'instant'}); };
+unten(); addEventListener('load',unten,{once:true});
+const themen = [...wand.children].map(x=>x.querySelector('h1,h2').textContent);
+const stufe = () => { let b=0; oberkante.forEach((y,i)=>{ if(Math.abs(y-scrollY)<Math.abs(oberkante[b]-scrollY)) b=i; }); return b; };
+// loop() zeichnet sofort ein Bild; erst im nächsten Frame, sonst läuft draw() mitten in einen Zustandswechsel.
+const zeigt = () => html.classList.contains('wand')||html.classList.contains('gelandet');
+const wach = () => requestAnimationFrame(()=>{ if(window.loop&&k&&zeigt()) loop(); });
+addEventListener('scroll',()=>{ if(modus==='auto'&&oberkante.length) beschriften(); else if(k) mitte(); wach(); },{passive:true});
+document.getElementById('lesen').onclick=e=>{
+ const s=html.classList.contains('wand')?stufe():[...wand.children].findLastIndex(x=>x.getBoundingClientRect().top<140);
+ if(modus==='spiel') wechseln('auto');
+ const an=!html.classList.contains('wand'); klasse(an,false); e.currentTarget.textContent=an?'Als Text lesen':'Zur Kletterroute';
+ history.replaceState(null,'',an?location.pathname:'#text');
+ if(an){ windowResized(); scrollTo({top:s>0?oberkante[s]:ende(),behavior:'instant'}); aufbauen(); beschriften(); wach(); }
+ else { noLoop(); if(s>0) wand.children[s].scrollIntoView({behavior:'instant'}); else scrollTo({top:0,behavior:'instant'}); }
+};
+document.getElementById('lesen').hidden=false; // ohne JavaScript gibt es nur die Textansicht
+if(!html.classList.contains('wand')) document.getElementById('lesen').textContent='Zur Kletterroute';
+
+/* ---------- Wand ---------- */
+const routeX = y => schmal ? W-60+Math.sin(y/110)*8 : W*.72+W*.055*Math.sin(y/230+.6)+W*.012*Math.sin(y/83);
+const bodenY = () => H-S*.2, gipfelY = () => S*.74;
+const rastY = i => oberkante[i]+S*.6; // Körperhöhe, wenn Abschnitt i im Bild steht
+function setup(){ pixelDensity(Math.min(devicePixelRatio,2)); const c=createCanvas(innerWidth,innerHeight); c.parent(document.body); /* p5 hängt sie sonst in <main> über den Text */ c.elt.setAttribute('aria-hidden','true'); aufbauen(); if(html.classList.contains('wand')) beschriften(); else noLoop(); }
+function windowResized(){
+ if(fahrt&&W!==html.clientWidth) abbrechen();
+ if(!zeigt()) return;
+ if(modus==='text'){ // Wand neu vermessen, dann wieder am Boden stehen
+  resizeCanvas(innerWidth,innerHeight); V=innerHeight;
+  if(W!==html.clientWidth){ const y=scrollY; klasse(true,false); aufbauen(); messen(); landen(); scrollTo({top:y,behavior:'instant'}); }
+  wach(); return;
+ }
+ resizeCanvas(innerWidth,innerHeight); V=innerHeight;
+ // Die Adressleiste am Handy ändert nur die Höhe: dann bleibt die Wand, wie sie ist.
+ if(W!==html.clientWidth||H!==wand.offsetHeight){ const anteil=(H-k.y)/H; aufbauen(); if(modus==='spiel'){ setzen(H-anteil*H); kamera=null; } }
+ wach();
+}
+function aufbauen(){
+ W=html.clientWidth; V=innerHeight; H=wand.offsetHeight; oberkante=[...wand.children].map(x=>x.offsetTop); S=Math.min(V,wand.firstElementChild.offsetHeight);
+ schmal=W<=760; m=schmal?.8:1.2; felsen.clear(); randomSeed(7); griffe=[];
+ for(let y=bodenY()-60*m;y>gipfelY()+24*m;y-=31*m) griffe.push({x:routeX(y)+(griffe.length%2?1:-1)*random(16,46)*m,y,r:random(8,12)*m,form:Array.from({length:9},()=>random(.75,1.15)),d:random(-.25,.25)});
+ for(const s of[-1,1]) griffe.push({x:routeX(gipfelY())+s*22*m,y:gipfelY(),gipfel:true});
+ const y=H-scrollY-V<8?bodenY()-80*m:scrollY+V*.6;
+ k={x:routeX(y),y,vy:0,vx:0,neigung:0,vn:0,kraft:1,glied:[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy])=>({sx,sy,vx:0,vy:0,x:routeX(y)+sx*24*m,y:y+sy*70*m}))};
+}
+// Höhenlinien des Felsens, in Kacheln berechnet und gemerkt
+const zufall=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5;return v-Math.floor(v);}, sanft=v=>v*v*(3-2*v);
+const rausch=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=sanft(a-i),v=sanft(b-j);return (zufall(i,j)*(1-u)+zufall(i+1,j)*u)*(1-v)+(zufall(i,j+1)*(1-u)+zufall(i+1,j+1)*u)*v;};
+const KACHEL=320;
+function kachel(n){
+ if(felsen.has(n)) return felsen.get(n);
+ const q=schmal?.62:1, d=pixelDensity(), g=6, x0=Math.floor(schmal?W-150:W*.4), b=W-x0, c=document.createElement('canvas'), x=c.getContext('2d');
+ c.width=b*d; c.height=KACHEL*d; x.scale(d,d);
+ const hoehe=(a,y)=>{a/=q;y/=q;return rausch(a/260,y/210)*.68+rausch(a/95+40,y/80)*.24+rausch(a/38+90,y/34)*.08;};
+ const sp=Math.ceil(b/g)+1, ze=Math.ceil(KACHEL/g)+1, f=new Float32Array(sp*ze); for(let j=0;j<ze;j++) for(let i=0;i<sp;i++) f[j*sp+i]=hoehe(x0+i*g,n*KACHEL+j*g);
+ const duenn=new Path2D(), dick=new Path2D();
+ for(let j=0;j<ze-1;j++) for(let i=0;i<sp-1;i++){
+  const p=[f[j*sp+i],f[j*sp+i+1],f[(j+1)*sp+i+1],f[(j+1)*sp+i]], lo=Math.min(...p), hi=Math.max(...p), X=i*g, Y=j*g;
+  for(let e=Math.ceil((lo-.14)/.03);.14+e*.03<hi;e++){ const l=.14+e*.03, s=[];
+   const kante=(u,v,ax,ay,bx,by)=>{ if((p[u]>l)!==(p[v]>l)){const t=(l-p[u])/(p[v]-p[u]);s.push(ax+(bx-ax)*t,ay+(by-ay)*t);} };
+   kante(0,1,X,Y,X+g,Y);kante(1,2,X+g,Y,X+g,Y+g);kante(2,3,X+g,Y+g,X,Y+g);kante(3,0,X,Y+g,X,Y);
+   const z=e%5?duenn:dick; for(let o=0;o+3<s.length;o+=4){z.moveTo(s[o],s[o+1]);z.lineTo(s[o+2],s[o+3]);} }
+ }
+ x.strokeStyle='#14181c30';x.lineWidth=.9;x.stroke(duenn);x.strokeStyle='#14181c75';x.lineWidth=1.3;x.stroke(dick);
+ // Zum Text hin ausblenden
+ const v=x.createLinearGradient(0,0,schmal?70:W*.17,0);v.addColorStop(0,'#0000');v.addColorStop(1,'#000');x.globalCompositeOperation='destination-in';x.fillStyle=v;x.fillRect(0,0,b,KACHEL);
+ const k0={c,x0,b}; felsen.set(n,k0); if(felsen.size>14) felsen.delete(felsen.keys().next().value); return k0;
+}
+const grat = x => { const a=Math.max(0,Math.abs(x-routeX(gipfelY()))-46*m); return gipfelY()+a*.32+Math.sin(x/37)*Math.min(12,a*.12)*m; };
+
+/* ---------- Selbst klettern ---------- */
+const ARM=57, BEIN=57, pult=document.getElementById('pult'), knoepfe=[...document.querySelectorAll('#glieder button')], TASTEN='qead';
+let aktiv=-1, zielGriff=null, zug=null, kamera=null, erreicht=0;
+const hinweis = t => { const e=document.getElementById('hinweis'); if(e.textContent!==t) e.textContent=t; };
+const ansatz = (g,b) => ({x:b.x+g.sx*(g.sy<0?13:7)*m, y:b.y+(g.sy<0?-24:20)*m});
+const reichweite = g => (g.sy<0?ARM:BEIN)*m;
+// Sucht die Körperposition nahe b, bei der jedes haltende Glied seinen Griff erreicht. rest > 0 heißt: zu weit.
+function loese(halter,b){
+ let x=b.x,y=b.y;
+ for(let n=0;n<30;n++) for(const h of halter){ const a=ansatz(h.g,{x,y}),d=Math.hypot(h.x-a.x,h.y-a.y),zu=d-reichweite(h.g); if(zu>0){x+=(h.x-a.x)/d*zu;y+=(h.y-a.y)/d*zu;} }
+ const rest=Math.max(0,...halter.map(h=>{const a=ansatz(h.g,{x,y});return Math.hypot(h.x-a.x,h.y-a.y)-reichweite(h.g);}));
+ return {x,y,rest};
+}
+const haltende = ohne => k.glied.filter(g=>g!==ohne&&g.griff).map(g=>({g,x:g.griff.x,y:g.griff.y,boden:g.griff.boden}));
+function kandidaten(g){
+ // Füße rutschen notfalls ab, nur Hände begrenzen die Reichweite.
+ let h=haltende(g); if(h.some(o=>o.g.sy<0)) h=h.filter(o=>o.g.sy<0);
+ const paar=k.glied.find(o=>o!==g&&o.sy===g.sy);
+ return griffe.filter(q=>q!==g.griff&&q!==paar.griff&&Math.abs(q.y-k.y)<230*m&&Math.abs(q.x-k.x)<230*m&&loese([...h,{g,x:q.x,y:q.y}],k).rest<1.5*m);
+}
+function vorschlag(g){
+ const c=kandidaten(g).filter(q=>g.sy<0||q.y>k.y+8*m);
+ const wert=q=>q.y+Math.max(0,(k.x-q.x)*g.sx)*1.5; // überkreuzen nur, wenn es sich lohnt
+ return c.sort((a,b)=>wert(a)-wert(b))[0]||null;
+}
+function waehlen(i){
+ aktiv=i; zielGriff=i<0?null:vorschlag(k.glied[i]);
+ knoepfe.forEach((b,n)=>b.setAttribute('aria-pressed',n===i)); kameraFolgt(); wach();
+ if(i<0) return;
+ const g=k.glied[i], hoeher=zielGriff&&(!g.griff||zielGriff.y<g.griff.y);
+ hinweis(g.sy<0&&!hoeher?'Höher reicht diese Hand nicht. Erst die andere nachziehen.':matchMedia('(pointer:coarse)').matches?'Auf einen markierten Griff ziehen oder tippen.':'Markierten Griff anklicken, oder Pfeiltasten und Enter.');
+}
+function greifen(i,q){
+ const g=k.glied[i]; if(!q||k.faellt||k.oben) return;
+ g.griff=q; k.steht=false;
+ for(const o of k.glied.filter(o=>o!==g&&o.sy>0&&o.griff).sort((a,b)=>b.griff.y-a.griff.y)) if(loese(haltende(),k).rest>1.5*m) o.griff=null;
+ if(k.glied[0].griff?.gipfel&&k.glied[1].griff?.gipfel){ stehen(gipfelY(),true); return; }
+ waehlen(i);
+}
+function stehen(boden,oben){
+ const y=boden-80*m, x=routeX(boden);
+ Object.assign(k,{steht:true,oben,kraft:1,faellt:null});
+ if(!oben){k.x=x;k.y=y;} k.stand={x,y};
+ k.glied.forEach(g=>g.griff=g.sy>0?{x:x+g.sx*12*m,y:y+80*m,boden:true}:null);
+ waehlen(-1); document.getElementById('weiter').hidden=true; document.getElementById('glieder').hidden=oben; mitte();
+ if(oben) hinweis('Oben angekommen.');
+}
+// Figur an einer Höhe in die Wand hängen: Start, Zwischenstand oder Wechsel aus dem Automatikmodus
+function setzen(y){
+ if(y>bodenY()-150*m){ stehen(bodenY(),false); return; }
+ if(y<gipfelY()+60*m) y=gipfelY()+90*m;
+ Object.assign(k,{x:routeX(y),y,steht:false,oben:false,faellt:null,kraft:1});
+ k.glied.forEach(g=>g.griff=null);
+ for(const g of k.glied){ const wx=k.x+g.sx*28*m, wy=y+g.sy*62*m; g.griff=kandidaten(g).sort((a,b)=>dist(a.x,a.y,wx,wy)-dist(b.x,b.y,wx,wy))[0]||null; if(g.griff){g.x=g.griff.x;g.y=g.griff.y;} }
+ waehlen(-1); document.getElementById('weiter').hidden=true; document.getElementById('glieder').hidden=false;
+}
+function fallen(){
+ const zurueck=erreicht?rastY(erreicht):H;
+ zug=null; waehlen(-1); k.glied.forEach(g=>g.griff=null); k.steht=k.oben=false;
+ k.faellt={vy:-6*m,bis:Math.min(bodenY()-80*m,k.y+V*.35),zurueck};
+}
+function koerperSpiel(){
+ if(k.faellt){
+  const f=k.faellt; f.vy=Math.min(f.vy+1.2*m,46); k.y+=f.vy; k.x=lerp(k.x,routeX(k.y),.2); k.vy=f.vy;
+  if(ruhig.matches||k.y>=f.bis){
+   setzen(f.zurueck); kameraFolgt();
+   hinweis(!erreicht?'Eine Hand auf einen markierten Griff ziehen.':`Das Seil hält. Weiter ab „${themen[erreicht]}“.`);
+  } else k.glied.forEach(g=>{g.x=lerp(g.x,k.x+g.sx*(g.sy<0?46:26)*m,.3);g.y=lerp(g.y,k.y+(g.sy<0?-58:58)*m,.6);});
+  return true;
+ }
+ k.vy=0; const h=haltende(); let b;
+ if(k.steht&&!zug) b=k.stand;
+ else {
+  // Ruhelage zwischen den Griffen; beim Ziehen lehnt sich der Körper zum Finger.
+  let x=0,y=0; h.forEach(o=>{x+=o.x-o.g.sx*16*m;y+=o.y-o.g.sy*(o.g.sy<0?66:64)*m;}); b=h.length?{x:x/h.length,y:y/h.length}:{x:k.x,y:k.y};
+  if(zug?.los){ const g=k.glied[zug.i],a=ansatz(g,k),px=zug.x,py=zug.y+scrollY,d=Math.hypot(px-a.x,py-a.y)||1,w=Math.max(0,d-reichweite(g)*.9); b={x:k.x+(px-a.x)/d*w,y:k.y+(py-a.y)/d*w}; }
+  b=loese(h,b);
+ }
+ const q=ruhig.matches?1:.2, weit=Math.hypot(b.x-k.x,b.y-k.y); k.x=lerp(k.x,b.x,q); k.y=lerp(k.y,b.y,q); let bewegt=weit>.4;
+ k.glied.forEach((g,i)=>{
+  let z=g.griff; const a=ansatz(g,k);
+  if(zug?.los&&zug.i===i){ const px=zug.x,py=zug.y+scrollY,d=Math.hypot(px-a.x,py-a.y)||1,l=Math.min(d,reichweite(g)); z={x:a.x+(px-a.x)/d*l,y:a.y+(py-a.y)/d*l}; }
+  if(!z) z=g.sy<0?{x:k.x+g.sx*(k.steht?22:26)*m,y:k.y+(k.steht?28:24)*m}:{x:k.x+g.sx*11*m,y:k.y+77*m};
+  if(dist(g.x,g.y,z.x,z.y)>.5) bewegt=true;
+  const s=ruhig.matches||(zug?.los&&zug.i===i)?1:.35; g.x=lerp(g.x,z.x,s); g.y=lerp(g.y,z.y,s);
+ });
+ // Kraft: zwei Hände oder Hand plus Fuß sind sicher
+ const ha=k.glied.filter(g=>g.sy<0&&g.griff).length, fu=k.glied.filter(g=>g.sy>0&&g.griff);
+ const sicher=ha===2||(ha&&fu.length)||fu.some(g=>g.griff.boden);
+ if(!sicher&&!ha&&!fu.length){ fallen(); return true; }
+ k.kraft=Math.min(1,k.kraft+Math.min(deltaTime,50)/1000*(sicher?.7:ha?-1/6:-1/2));
+ if(!sicher&&k.kraft<.6) hinweis(ha?'Nur noch eine Hand am Fels.':'Ohne Hände kippt die Figur.');
+ if(k.kraft<=0){ fallen(); return true; }
+ // Zwischenstand
+ let neu=0; for(let i=1;i<N-1;i++) if(k.y<=rastY(i)+12) neu=i;
+ if(neu>erreicht){ erreicht=neu; hinweis(`Station erreicht: ${themen[neu]}`); }
+ return bewegt||!!zug||k.kraft<1;
+}
+const kameraFolgt = () => { kamera=scrollY; };
+function kameraFahren(){
+ if(kamera===null) return false;
+ const z=constrain(k.steht&&!k.oben?H:k.oben?0:k.y-V*.58,0,ende()-innerHeight);
+ kamera=ruhig.matches||k.faellt?z:lerp(kamera,z,.12);
+ if(Math.abs(kamera-z)<.6){ scrollTo({top:z,behavior:'instant'}); kamera=k.faellt?z:null; return false; }
+ scrollTo({top:kamera,behavior:'instant'}); return true;
+}
+// Finger und Maus: Glied greifen und ziehen, oder bei gewähltem Glied einen Griff antippen
+function treffer(x,y){
+ if(modus!=='spiel'||k.faellt||k.oben) return null;
+ const wy=y+scrollY; let i=-1,d=schmal?34:38; k.glied.forEach((g,n)=>{const e=dist(x,wy,g.x,g.y);if(e<d){d=e;i=n;}});
+ if(aktiv>=0){ let q=null,dq=32; for(const h of kandidaten(k.glied[aktiv])){const e=dist(x,wy,h.x,h.y);if(e<dq){dq=e;q=h;}} if(q&&(i<0||dq<d)) return {q}; }
+ return i<0?null:{i};
+}
+addEventListener('pointerdown',e=>{
+ if(!k||e.button||e.target.closest('a,button')) return; const t=treffer(e.clientX,e.clientY); if(!t) return;
+ if(t.q) greifen(aktiv,t.q);
+ else { waehlen(t.i); zug={i:t.i,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,los:false,id:e.pointerId}; document.body.classList.add('zieht'); }
+});
+addEventListener('touchstart',e=>{ if(k&&e.touches.length===1&&!e.target.closest('a,button')&&(zug||treffer(e.touches[0].clientX,e.touches[0].clientY))) e.preventDefault(); },{passive:false});
+addEventListener('pointermove',e=>{
+ if(!zug||e.pointerId!==zug.id) return; zug.x=e.clientX; zug.y=e.clientY;
+ if(!zug.los&&Math.hypot(zug.x-zug.sx,zug.y-zug.sy)>6){ zug.los=true; k.glied[zug.i].griff=null; hinweis('Über einem markierten Griff loslassen.'); }
+ kameraFolgt(); wach();
+});
+function loslassen(e){
+ if(!zug||e.pointerId!==zug.id) return; const z=zug; zug=null; document.body.classList.remove('zieht'); if(!z.los) return;
+ const g=k.glied[z.i], nah=q=>Math.min(dist(q.x,q.y,z.x,z.y+scrollY),dist(q.x,q.y,g.x,g.y)), q=kandidaten(g).sort((a,b)=>nah(a)-nah(b))[0];
+ if(q&&nah(q)<Math.max(34*m,30)) greifen(z.i,q); else { waehlen(z.i); hinweis('Daneben. Noch einmal auf einen markierten Griff ziehen.'); }
+}
+addEventListener('pointerup',loslassen); addEventListener('pointercancel',loslassen);
+addEventListener('selectstart',e=>{ if(zug) e.preventDefault(); });
+// Wer selbst scrollt, darf sich umsehen; die nächste Bewegung holt die Kamera zurück.
+addEventListener('wheel',()=>{kamera=null;},{passive:true}); addEventListener('touchmove',()=>{if(!zug)kamera=null;},{passive:true});
+addEventListener('keydown',e=>{
+ if(!k||modus!=='spiel'||k.faellt||k.oben||e.ctrlKey||e.metaKey||e.altKey) return;
+ const i=TASTEN.indexOf(e.key.toLowerCase());
+ if(e.key.length===1&&i>=0){ waehlen(i); return; }
+ if(aktiv<0) return;
+ if(e.key==='Escape'){ waehlen(-1); return; }
+ const r={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(r){
+  e.preventDefault(); const v=zielGriff||k.glied[aktiv]; let best=null,b=1e9;
+  for(const q of kandidaten(k.glied[aktiv])){ const dx=q.x-v.x,dy=q.y-v.y,vor=dx*r[0]+dy*r[1],quer=Math.abs(dx*r[1])+Math.abs(dy*r[0]); if(q===v||vor<=1||quer>vor*2.2) continue; const w=vor+quer*1.5; if(w<b){b=w;best=q;} }
+  if(best) zielGriff=best; wach();
+ } else if((e.key==='Enter'||e.key===' ')&&!document.activeElement.closest('a,#modus,#weiter,#lesen')){ e.preventDefault(); if(!e.repeat) greifen(aktiv,zielGriff); }
+});
+knoepfe.forEach((b,i)=>b.onclick=()=>waehlen(i));
+function knopf(t){ const b=document.getElementById('weiter'); if(b.textContent!==t) b.textContent=t; }
+function beschriften(){ knopf(stufe()?'Weiter klettern':'Losklettern'); mitte(); }
+function mitte(){
+ const b=document.getElementById('mitte'), text=modus==='text', da=text?!rueckweg&&scrollY<S*.5:modus==='auto'?scrollY<S*.2:modus==='spiel'&&k.oben;
+ if(da){ b.textContent=text?'Zur Kletterroute':'Abseilen'; b.classList.toggle('zurueck',text); }
+ b.hidden=!da; if(modus==='auto') document.getElementById('weiter').hidden=da;
+}
+document.getElementById('mitte').onclick=()=>modus==='text'?hinauf():abseilen();
+document.getElementById('weiter').onclick=()=>{
+ if(fahrt){ landen(true); return; }
+ scrollTo({top:oberkante[Math.min(N-1,stufe()+1)],behavior:ruhig.matches?'instant':'smooth'});
+};
+
+/* ---------- Abseilen: ein Sprung je Station, unten geht es in der Textansicht weiter ---------- */
+let fahrt=null, rueckweg=false, bodenText=0, haltText=0;
+const TAKT=1500; // Millisekunden je Sprung
+const klasse = (w,g) => { html.classList.toggle('wand',w); html.classList.toggle('gelandet',g); };
+// In der Textansicht steht der Start ganz oben. Die Wand rechnet weiter in ihren eigenen Höhen.
+const versatz = () => html.classList.contains('wand')?0:oberkante[0];
+function messen(){ klasse(false,true); const s=wand.children[1]; bodenText=oberkante[0]+s.offsetTop+s.offsetHeight; haltText=Math.min(bodenText-80*m-V*.5,oberkante[0]+s.offsetTop-30); klasse(true,false); }
+function leiste(){
+ pult.hidden=modus==='text'; document.getElementById('weiter').hidden=false; document.getElementById('modus').hidden=modus!=='auto'; document.getElementById('lesen').hidden=modus==='seil'; mitte();
+}
+function abseilen(){
+ if(modus==='spiel') wechseln('auto');
+ messen(); if(ruhig.matches){ landen(true); return; }
+ const halte=[{y:k.y,kam:scrollY}]; // Höhe der Figur und Bildausschnitt je Halt
+ for(let i=N-2;i>=0;i--) halte.push({y:rastY(i),kam:oberkante[i]});
+ halte.push({y:bodenText-80*m,kam:haltText}); modus='seil'; k.steht=k.oben=false; k.kraft=1; k.vx=k.vn=0; k.glied.forEach(g=>{g.griff=null;g.rx=g.ry=undefined;});
+ fahrt={t:0,halte,n:halte.length-1,hoch:0,kam:scrollY,soll:scrollY,ende:k.x,ve:0};
+ knopf('Direkt zum Text'); leiste(); wach();
+}
+function koerperSeil(){
+ const f=fahrt; if(Math.abs(scrollY-f.soll)>4){ abbrechen(); return true; } // jemand scrollt selbst
+ f.t+=Math.min(deltaTime,50)/TAKT;
+ const unten=f.t>=f.n, i=Math.min(Math.floor(f.t),f.n), p=unten?0:f.t-i, u=Math.max(0,(p-.35)/.65), ax=k.x, seite=i%2?1:-1, weich=v=>{v=constrain(v,0,1);return v*v*(3-2*v);};
+ const a=f.halte[i], b=f.halte[Math.min(i+1,f.n)], e=u*u*(3-2*u), fels=lerp(a.y,b.y,e); f.hoch=Math.sin(Math.PI*u);
+ // Am Halt federn die Knie nach, gehen dann in die Hocke und drücken sich ab
+ const h=unten?Math.min(1,(f.t-f.n)/.6):p/.35, nach=i||unten?Math.sin(Math.PI*1.6*Math.min(h,1))*Math.exp(-2.6*h)*24:0;
+ const hocke=unten?0:u?15*(1-weich(u/.22))-9*Math.sin(Math.PI*weich(u/.45)):15*weich((h-.45)/.55);
+ k.y=fels+((u?0:nach)+hocke)*m;
+ // Pendeln am Seil: im Sprung zur Seite, danach schwingt der Körper aus
+ feder(k,'x','vx',routeX(gipfelY())+(unten?0:seite*f.hoch*26*m),.045,unten?.3:.2);
+ feder(k,'neigung','vn',unten?0:constrain(k.vx/m*-.05,-.2,.2)+seite*f.hoch*.1,.06,unten?.36:.24);
+ k.blick=lerp(k.blick||0,unten?0:.16+.14*f.hoch,.1); // Blick nach unten zur Bremshand
+ k.glied.forEach(g=>{
+  // Im Sprung erst lang abdrücken, dann anziehen, zuletzt die Füße wieder an den Fels strecken; ein Fuß ist immer etwas früher
+  const v=constrain(u+(g.sx===seite?.08:-.08)*f.hoch,0,1), ab=Math.sin(Math.PI*weich(v/.4)), an=Math.sin(Math.PI*weich((v-.3)/.6)), auf=Math.sin(Math.PI*weich(u));
+  let zx,zy,q=.3;
+  if(unten) [zx,zy]=g.sy<0?[g.sx*22,28]:[g.sx*12,80];
+  else if(g.sy>0) [zx,zy]=[g.sx*(21-8*ab-3*an),63+12*ab-13*an+(g.sx===seite?5:-3)*(1-f.hoch)];
+  else if(g.sx<0) [zx,zy]=[-8-3*auf,-72+22*auf]; // Führungshand lässt das Seil durchlaufen und greift nach
+  else { [zx,zy]=[27+15*auf,26-20*auf]; q=.24; } // Bremshand öffnet weit und zieht zum Bremsen an die Hüfte
+  if(g.sy<0&&(unten||f.t<.35)) q=.09; // Hand ans Seil führen und am Boden wieder lösen
+  const bezug=g.sy>0?fels:k.y; g.rx=lerp(g.rx??(g.x-ax)/m,zx,q); g.ry=lerp(g.ry??(g.y-bezug)/m,zy,q); g.x=k.x+g.rx*m; g.y=bezug+g.ry*m;
+ });
+ feder(f,'ende','ve',k.x,.02,.09); // das lose Seilende schwingt langsamer nach
+ const z=lerp(a.kam,b.kam,e); f.kam=Math.max(f.kam,lerp(f.kam,z,.2));
+ if(html.classList.contains('wand')&&f.kam>=ende()-innerHeight-1) klasse(false,true); // hier sehen beide Ansichten gleich aus
+ scrollTo({top:f.kam-versatz(),behavior:'instant'}); f.soll=scrollY;
+ if(f.t>=f.n+.6&&Math.abs(f.kam-z)<1&&Math.abs(k.x-routeX(gipfelY()))<.6&&Math.abs(k.vx)<.2&&Math.abs(k.neigung)<.008||f.t>f.n+2) landen();
+ return true;
+}
+function abbrechen(){
+ if(!fahrt) return; if(!html.classList.contains('wand')){ landen(); return; }
+ fahrt=null; k.blick=0; k.glied.forEach(g=>g.vx=g.vy=0); modus='auto'; leiste(); beschriften(); wach();
+}
+function landen(springen){
+ fahrt=null; modus='text'; klasse(false,true);
+ Object.assign(k,{x:routeX(gipfelY()),y:bodenText-80*m,steht:true,oben:false,kraft:1,neigung:0,vn:0,vx:0,blick:0});
+ k.glied.forEach(g=>{ g.griff=null; g.vx=g.vy=0; g.x=k.x+g.sx*(g.sy<0?22:12)*m; g.y=k.y+(g.sy<0?28:80)*m; });
+ if(springen) scrollTo({top:haltText-versatz(),behavior:'instant'});
+ const fokus=document.activeElement.id==='weiter'; leiste();
+ if(fokus){ const h=wand.children[1].querySelector('h2'); h.tabIndex=-1; h.focus({preventScroll:true}); }
+ history.replaceState(null,'','#text'); wach();
+}
+// Zurück an die Wand: Bild ganz nach oben, die Figur steigt von unten ein und klettert bis zur ersten Station
+function hinauf(){
+ const los=performance.now(); rueckweg=true; mitte(); scrollTo({top:0,behavior:ruhig.matches?'instant':'smooth'});
+ (function warte(){
+  if(scrollY>1&&performance.now()-los<900){ requestAnimationFrame(warte); return; }
+  rueckweg=false; modus='auto'; klasse(true,false); windowResized(); scrollTo({top:ende(),behavior:'instant'}); aufbauen(); leiste(); beschriften();
+  if(!ruhig.matches){ k.y+=S*.35; k.glied.forEach(g=>g.y+=S*.35); }
+  history.replaceState(null,'',location.pathname); wach();
+  scrollTo({top:oberkante[1],behavior:ruhig.matches?'instant':'smooth'});
+ })();
+}
+addEventListener('wheel',abbrechen,{passive:true}); addEventListener('touchmove',abbrechen,{passive:true});
+
+function wechseln(neu){
+ modus=neu; const auto=neu==='auto'; zug=null; k.faellt=null; k.glied.forEach(g=>g.griff=null);
+ document.getElementById('modus').textContent=auto?'Selbst steuern':'Steuerung beenden';
+ document.getElementById('hinweis').hidden=auto;
+ if(auto){ waehlen(-1); kamera=null; document.getElementById('glieder').hidden=true; document.getElementById('weiter').hidden=false; beschriften(); }
+ else { erreicht=0; if(scrollY<8) stehen(gipfelY(),true); else { setzen(k.y); hinweis('Eine Hand auf einen markierten Griff ziehen.'); } kameraFolgt(); }
+ wach();
+}
+document.getElementById('modus').onclick=()=>wechseln(modus==='auto'?'spiel':'auto');
+function ringe(){
+ if(modus!=='spiel'||k.faellt||k.oben) return;
+ const i=zug?zug.i:aktiv; noFill();
+ // Ohne Auswahl zeigen die Ringe, was die Hände gerade erreichen.
+ const liste=i>=0?kandidaten(k.glied[i]):[...new Set([...kandidaten(k.glied[0]),...kandidaten(k.glied[1])])];
+ stroke(SEIL); strokeWeight(2.5); for(const q of liste) circle(q.x,q.y,(q.r||9*m)*2+18*m);
+ if(!zug&&zielGriff){ stroke(TINTE); strokeWeight(4); circle(zielGriff.x,zielGriff.y,(zielGriff.r||9*m)*2+17*m); }
+}
+function marken(){
+ if(modus!=='spiel') return;
+ if(!k.faellt&&!k.oben) k.glied.forEach((g,i)=>{ const an=i===(zug?zug.i:aktiv); stroke(TINTE); strokeWeight(2.5); fill(an?SEIL:'#fff'); circle(g.x,g.y,an?25:21); noStroke(); fill(TINTE); textFont('Familjen'); textStyle(BOLD); textAlign(CENTER,CENTER); textSize(13); text(TASTEN[i].toUpperCase(),g.x,g.y+1); });
+ if(k.kraft<1){ noStroke(); fill('#fff'); rect(k.x-32,k.y-76*m,64,11,6); fill(k.kraft<.35?'#b3261e':TINTE); rect(k.x-30,k.y-76*m+2,60*Math.max(.06,k.kraft),7,4); }
+}
+
+/* ---------- Mitklettern beim Scrollen ---------- */
+// Feder statt starrem Nachziehen: o[a] läuft mit Schwung auf z zu, o[v] ist das Tempo
+function feder(o,a,v,z,zug,bremse){ o[v]+=(z-o[a])*zug-o[v]*bremse; o[a]+=o[v]; return Math.abs(z-o[a])>.3||Math.abs(o[v])>.3; }
+// Beim Klettern lehnt sich der Oberkörper zur höheren Hand
+function lehnen(){
+ const [l,r]=k.glied, z=ruhig.matches||k.steht||k.faellt?0:constrain((l.y-r.y)/(110*m),-1,1)*.17+constrain(((l.x+r.x)/2-k.x)/(60*m),-1,1)*.12;
+ k.vn=0; const d=z-k.neigung; k.neigung+=d*(ruhig.matches?1:.12); return Math.abs(d)>.004;
+}
+function koerperAuto(){
+ k.kraft=1; const oben=scrollY<8, start=H-scrollY-V<8, y=oben?gipfelY()-80*m:start?bodenY()-80*m:Math.min(scrollY+V*.6,bodenY()-80*m);
+ const alt=k.y, altX=k.x; k.y=ruhig.matches?y:lerp(k.y,y,.16); k.vy=k.y-alt; const zx=routeX(oben?gipfelY():start?bodenY():k.y); k.x=ruhig.matches?zx:lerp(k.x,zx,.2);
+ k.steht=oben||start; const faellt=k.vy>16*m; let bewegt=Math.abs(k.y-y)>.3||Math.abs(k.x-zx)>.3;
+ k.glied.forEach(g=>{
+  const wx=k.x+g.sx*(g.sy<0?32:24)*m, wy=k.y+g.sy*(g.sy<0?70:62)*m; let ziel=null;
+  if(k.steht||faellt){ ziel={x:k.x+g.sx*(g.sy<0?(faellt?18:22):(faellt?24:12))*m,y:k.y+(g.sy<0?(faellt?-8:28):(faellt?58:80))*m}; g.griff=null; }
+  else if(!g.griff||g.griff.boden||dist(g.griff.x,g.griff.y,wx,wy)>40*m){
+   let best=null,b=1e9; for(const h of griffe){ if(Math.abs(h.y-wy)>80*m||k.glied.some(o=>o!==g&&o.griff===h)) continue; const d=dist(h.x,h.y,wx,wy-18*m*Math.sign(-k.vy||1)); if(d<b){b=d;best=h;} }
+   if(best) g.griff=best;
+  }
+  if(!ziel) ziel=g.griff||{x:wx,y:wy};
+  if(ruhig.matches){ g.x=ziel.x; g.y=ziel.y; return; }
+  if(!g.griff){ g.x+=k.x-altX; g.y+=k.vy; } // ohne Griff hängt das Glied am Körper
+  const a=feder(g,'x','vx',ziel.x,.075,.46), b=feder(g,'y','vy',ziel.y,.075,.46); if(a||b) bewegt=true;
+ });
+ return bewegt;
+}
+
+/* ---------- Zeichnen ---------- */
+// Schmal zulaufende Form entlang der Punkte
+function form(P,w){
+ const x=drawingContext; for(let i=0;i<P.length;i++){ x.beginPath();x.arc(P[i][0],P[i][1],w[i],0,7);x.fill(); if(!i) continue;
+  const [a,b]=[P[i-1],P[i]],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;
+  x.beginPath();x.moveTo(a[0]+nx*w[i-1],a[1]+ny*w[i-1]);x.lineTo(b[0]+nx*w[i],b[1]+ny*w[i]);x.lineTo(b[0]-nx*w[i],b[1]-ny*w[i]);x.lineTo(a[0]-nx*w[i-1],a[1]-ny*w[i-1]);x.fill(); }
+}
+function gelenk(ax,ay,bx,by,l,knick){
+ let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1; const max=l*1.98; if(d>max){bx=ax+dx/d*max;by=ay+dy/d*max;dx=bx-ax;dy=by-ay;d=max;}
+ const h=Math.sqrt(Math.max(0,l*l-d*d/4)); return [[ax,ay],[(ax+bx)/2-dy/d*h*knick,(ay+by)/2+dx/d*h*knick],[bx,by]];
+}
+function figur(){
+ const [al,ar,bl,br]=k.glied, X=k.x, Y=k.y, x=drawingContext, u=m, n=k.neigung, c=Math.cos(n), s0=Math.sin(n); x.fillStyle=TINTE;
+ const dreh=(a,b)=>[X+(a*c-b*s0)*u,Y+(a*s0+b*c)*u]; // Schultern und Hüfte drehen mit, Hände und Füße bleiben, wo sie sind
+ for(const [g,s] of[[bl,-1],[br,1]]){ const P=gelenk(...dreh(s*8,20),g.x,g.y-3*u,29*u,-s); form(P,[9*u,6.4*u,3.8*u]); const f=P[2]; form([[f[0]-s*u,f[1]],[f[0]+s*8*u,f[1]+1.5*u]],[3.8*u,2.8*u]); }
+ for(const [g,s] of[[al,-1],[ar,1]]) form(gelenk(...dreh(s*15,-26),g.x,g.y,29*u,g.y>Y-18*u?-s:s),[6.4*u,4.8*u,3.4*u]);
+ x.save(); x.translate(X,Y); x.rotate(n);
+ x.beginPath();x.moveTo(-20*u,-31*u);x.quadraticCurveTo(0,-40*u,20*u,-31*u);x.quadraticCurveTo(14*u,-4*u,15*u,23*u);x.quadraticCurveTo(0,30*u,-15*u,23*u);x.quadraticCurveTo(-14*u,-4*u,-20*u,-31*u);x.fill();
+ x.save(); x.translate(0,-34*u); x.rotate(-n*.6+(k.blick||0)); form([[0,0],[0,-8*u]],[5*u,4.5*u]); x.beginPath();x.ellipse(0,-18*u,8.6*u,10.8*u,0,0,7);x.fill(); x.restore();
+ x.strokeStyle=SEIL;x.lineWidth=4*u;x.lineCap='round';x.beginPath();x.moveTo(-13*u,13*u);x.quadraticCurveTo(0,18*u,13*u,13*u);x.stroke(); x.restore();
+}
+function draw(){
+ if(!zeigt()){ noLoop(); return; }
+ let bewegt=modus==='auto'?koerperAuto():modus==='spiel'?koerperSpiel():fahrt?koerperSeil():false; if((modus==='auto'||modus==='spiel')&&lehnen()) bewegt=true; if(modus==='spiel'&&kameraFahren()) bewegt=true;
+ const o=scrollY+versatz(), x=drawingContext, g=gipfelY(), bo=bodenY(), amSeil=modus==='seil'||modus==='text';
+ background(STEIN); push(); translate(0,-o);
+ // Fels zwischen Boden und Grat
+ const x0=schmal?W-150:W*.4, verlauf=x.createLinearGradient(x0,0,x0+(schmal?70:W*.17),0); verlauf.addColorStop(0,'#14181c00'); verlauf.addColorStop(1,TINTE);
+ const linie=new Path2D(); linie.moveTo(x0,grat(x0)); for(let a=x0;a<=W+8;a+=8) linie.lineTo(a,grat(a));
+ x.save(); const maske=new Path2D(linie); maske.lineTo(W+8,bo); maske.lineTo(x0,bo); maske.closePath(); x.clip(maske);
+ for(let n=Math.floor(Math.max(o,g-20)/KACHEL);n*KACHEL<Math.min(o+V,bo);n++){ const t=kachel(n); x.drawImage(t.c,t.x0,n*KACHEL,t.b,KACHEL); }
+ x.restore(); x.strokeStyle=verlauf; x.lineWidth=2.5; if(o<g+S) x.stroke(linie); { const y=amSeil?bodenText:bo; if(o+V>y){ x.beginPath();x.moveTo(x0,y);x.lineTo(W,y);x.stroke(); } }
+ // Seil hinter der Figur, geplante Route davor
+ const hy=k.y+16*m, seil=(von,bis,strich)=>{ x.beginPath(); for(let y=von;y<=bis;y+=6){ const w=Math.max(0,1-(y-hy)/(120*m)), px=y>=hy?routeX(y)+(k.x-routeX(hy))*w:routeX(y); y===von?x.moveTo(px,y):x.lineTo(px,y); } x.setLineDash(strich); x.stroke(); x.setLineDash([]); };
+ x.strokeStyle=SEIL; x.lineCap='round'; x.lineJoin='round'; x.lineWidth=schmal?3.5:4.5;
+ if(!amSeil&&hy<bo) seil(Math.max(hy,o-20),Math.min(bo,o+V+20),[]);
+ x.lineWidth=schmal?3:3.5; if(!amSeil&&(!k.steht||!(k.y<g))){ const a=Math.max(g,Math.floor((o-20)/14)*14); if(a<k.y-90*m) seil(a,k.y-90*m,[1,13]); }
+ for(const q of griffe){ if(q.gipfel||q.y<o-40||q.y>o+V+40) continue; x.save();x.translate(q.x,q.y+4*m);x.rotate(q.d);x.fillStyle=GRIFF;x.beginPath();q.form.forEach((f,i)=>{const w=i/9*TWO_PI;x.lineTo(Math.cos(w)*q.r*1.6*f,Math.sin(w)*q.r*.8*f);});x.fill();x.restore(); }
+ // Stationen, wie Standplätze im Kletterführer
+ for(let i=1;i<N-1;i++){ const y=rastY(i); if(y<o-40||y>o+V+40) continue; const da=modus==='spiel'?i<=erreicht:k.y<=y+14, px=routeX(y)+(schmal?-46:92*m); x.lineWidth=2.5;x.strokeStyle=TINTE;x.fillStyle=da?SEIL:STEIN;x.beginPath();x.arc(px,y,9*m,0,7);x.fill();x.stroke();x.fillStyle=TINTE;x.beginPath();x.arc(px,y,2.6*m,0,7);x.fill(); }
+ if(amSeil){
+  // Der Fels läuft nach unten aus, das Seil hängt vom Gipfel
+  if(o+V>bo-S*.4){ const v=x.createLinearGradient(0,bo-S*.4,0,bo); v.addColorStop(0,'#dfe3e600'); v.addColorStop(1,STEIN); x.fillStyle=v; x.fillRect(x0,bo-S*.4,W-x0,S*.4+1); }
+  const [hl,hr]=k.glied, ende=Math.min(bodenText,hr.y+130*m); x.strokeStyle=SEIL; x.lineWidth=schmal?3.5:4.5; const xo=routeX(g), yo=Math.max(g,Math.min(o-40,k.y-V)), gx=k.x-Math.sin(k.neigung)*15*m, gy=k.y+15*m;
+  x.beginPath(); x.moveTo(xo,yo);
+  if(modus==='seil'){
+   x.quadraticCurveTo((xo+hl.x)/2-k.vx*7,lerp(yo,hl.y,.6),hl.x,hl.y); x.lineTo(gx,gy); x.lineTo(hr.x,hr.y); const lx=hr.x+(fahrt?fahrt.ende-k.x:0);
+   if(ende>hr.y) x.bezierCurveTo(hr.x+10*m,hr.y+40*m,lx+16*m,ende-50*m,lx+4*m,ende);
+  } else x.lineTo(gx,gy);
+  x.stroke();
+ }
+ const nah=fahrt?1+.1*fahrt.hoch:1; // im Sprung kommt die Figur vom Fels weg auf uns zu
+ ringe(); push(); translate(k.x,k.y); scale(nah); translate(-k.x,-k.y); figur(); pop(); marken(); pop();
+ if(!bewegt) noLoop();
+}
+</script>
+</body>
+</html>

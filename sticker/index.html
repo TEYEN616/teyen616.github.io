@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stickerbogen | Tim Hötzel</title>
+<style>
+@font-face{font-family:Dela;src:url(../vendor/fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Familjen;src:url(../vendor/fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--gelb:#ffc800;--tinte:#1c1633;--traeger:#cfe0f5;--schnitt:#9fb9da;--rot:#ff4527;--blau:#2f3cff;--gruen:#00996b;--rosa:#ff8ccb}
+*{box-sizing:border-box;margin:0}
+body{background:var(--gelb);color:var(--tinte);font:500 1.0625rem/1.45 Familjen,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:4px solid var(--blau);outline-offset:4px;border-radius:6px}
+header{display:flex;justify-content:space-between;gap:1rem;padding:1rem clamp(1rem,3vw,2.5rem);position:relative;z-index:3}
+header nav{display:flex;gap:1.25rem}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,4rem);padding:.5rem clamp(1rem,3vw,2.5rem) 2rem;max-width:1500px;margin:auto;align-items:start}
+/* Der Bogen kommt aus einem Druckerschlitz */
+.drucker{position:relative;z-index:2}
+.schlitz{height:20px;background:var(--tinte);border-radius:10px;position:relative;z-index:1}
+.fenster{margin:-10px 14px 0}
+.fenster.druckt{clip-path:inset(0 -20px -20px -20px)}
+.bogen{background:var(--traeger);padding:26px 14px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-radius:0 0 4px 4px}
+.feld{position:relative;aspect-ratio:1;border:2px dashed var(--schnitt);border-radius:16px}
+.feld.breit{grid-column:1/-1;aspect-ratio:3.1}
+.sticker{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;cursor:grab;touch-action:none;color:inherit;-webkit-user-select:none;user-select:none}
+.sticker:active{cursor:grabbing}
+.sticker svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #1c163355);transition:filter .2s}
+.sticker:hover svg,.sticker:focus-visible svg,.sticker.oben svg{filter:drop-shadow(5px 12px 7px #1c163355)}
+.rand{stroke:#fff;stroke-width:13;stroke-linejoin:round;stroke-linecap:round;fill:#fff}
+svg text{font-family:Dela,sans-serif}
+.knopf{font:700 1rem Familjen,sans-serif;color:#fff;background:var(--tinte);border:0;border-radius:99px;padding:.8rem 1.3rem;cursor:pointer;margin:1rem 14px 0}
+.knopf:hover{background:var(--blau)}
+/* Mini-PC */
+.pc{position:relative;aspect-ratio:1.62;background:#4a4660;border-radius:34px;box-shadow:inset 0 -16px 0 #353148,inset 0 5px 0 #6a6584}
+.pc::before,.pc::after{content:"";position:absolute;bottom:-12px;width:13%;height:12px;background:var(--tinte);border-radius:0 0 8px 8px}
+.pc::before{left:9%}.pc::after{right:9%}
+.front{position:absolute;left:5%;right:5%;bottom:9%;display:flex;align-items:center;gap:12px}
+.front i{width:28px;height:11px;border-radius:3px;background:#1c1633}
+.led{width:13px!important;height:13px!important;border-radius:50%!important;background:#79f2b0!important;margin-left:auto}
+.leer{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font:400 clamp(1.15rem,2.7vw,2.4rem)/1.15 Dela,sans-serif;padding:0 8% 5%;transition:opacity .3s}
+.beklebt .leer{opacity:0}
+.info{margin-top:2rem;min-height:12.5rem;max-width:40rem}
+.info h2{font:400 clamp(1.6rem,3vw,2.6rem)/1.1 Dela,sans-serif;margin-bottom:.6rem;text-wrap:balance}
+.info p{margin-bottom:.6rem;font-size:1.15rem}
+.info a{font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Werkzeuge für den gewählten Sticker */
+.werkzeug{display:flex;flex-wrap:wrap;gap:.45rem;min-height:3rem;margin-top:1.6rem}
+.werkzeug button{font:700 1rem Familjen,sans-serif;color:var(--tinte);background:#fff;border:0;border-radius:99px;padding:.7rem 1.05rem;cursor:pointer}
+.werkzeug button:hover{background:var(--tinte);color:#fff}
+.werkzeug[data-leer] button{visibility:hidden}
+.werkstatt{margin-top:2rem;background:#fff;border-radius:26px;padding:1.5rem;display:grid;grid-template-columns:minmax(0,1fr) 9rem;gap:1rem 1.5rem;max-width:40rem}
+.werkstatt h2{grid-column:1/-1;font:400 1.6rem/1.1 Dela,sans-serif}
+.werkstatt input[type=text]{font:600 1.2rem Familjen,sans-serif;width:100%;padding:.7rem .9rem;border:3px solid var(--tinte);border-radius:12px;background:#fff;color:inherit}
+.werkstatt label.t{font-weight:700;display:block;margin-bottom:.3rem}
+fieldset{border:0;padding:0;margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.85rem}
+legend{font-weight:700;margin-bottom:.3rem}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+fieldset span{display:block;border:3px solid var(--tinte);border-radius:12px;padding:.45rem .8rem;font-weight:600}
+fieldset .f{width:44px;height:44px;border-radius:50%;padding:0}
+fieldset input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--blau)}
+fieldset input:focus-visible+span{outline:4px solid var(--tinte);outline-offset:8px}
+#vorschau svg{width:100%;overflow:visible;filter:drop-shadow(0 2px 3px #1c163355)}
+.werkstatt .knopf{margin:0;justify-self:start}
+.werkstatt .meldung{grid-column:1/-1;min-height:1.5em}
+@media(max-width:760px){
+ header{font-size:.95rem;padding-block:.75rem}
+ main{display:flex;flex-direction:column;gap:1rem;align-items:stretch}
+ .ziel{display:contents}
+ .werkzeug{order:1;margin-top:0;gap:.35rem}
+ .werkzeug button{padding:.6rem .8rem;font-size:.95rem}
+ .werkstatt{order:3;grid-template-columns:1fr 6.5rem;padding:1.1rem;margin-top:.5rem}
+ .pc{order:0;aspect-ratio:1.95;border-radius:24px}
+ .info{order:1;margin-top:.75rem;min-height:11.5rem}
+ .info p{font-size:1.02rem;margin-bottom:.4rem}
+ .drucker{order:2}
+}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Zur Startseite</a><nav aria-label="Profile"><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
+<main>
+ <h1 class="sr">Tim Hötzel, Wirtschaftsinformatik, Berlin</h1>
+ <section class="drucker" aria-label="Stickerbogen">
+  <div class="schlitz"></div>
+  <div class="fenster"><div class="bogen" id="bogen"></div></div>
+  <button class="knopf" id="neu">Neuen Bogen drucken</button>
+ </section>
+ <div class="ziel">
+  <div class="pc" id="pc"><p class="leer">Kleb meinen Homeserver voll.</p><div class="front" aria-hidden="true"><i></i><i></i><i class="led"></i></div></div>
+  <section class="info" id="info" aria-live="polite"></section>
+  <div class="werkzeug" id="werkzeug" role="group" aria-label="Gewählten Sticker bearbeiten" data-leer><button data-t="links">Nach links drehen</button><button data-t="rechts">Nach rechts drehen</button><button data-t="kleiner">Kleiner</button><button data-t="groesser">Größer</button><button data-t="ab">Abziehen</button><button data-t="weg" hidden>Löschen</button></div>
+  <form class="werkstatt" id="werkstatt">
+   <h2>Eigenen Sticker drucken</h2>
+   <div>
+    <label class="t" for="text">Text</label><input type="text" id="text" maxlength="12" autocomplete="off" required placeholder="Moin">
+    <fieldset id="formen"><legend>Form</legend></fieldset>
+    <fieldset id="farben"><legend>Farbe</legend></fieldset>
+   </div>
+   <div id="vorschau" aria-hidden="true"></div>
+   <button class="knopf">Sticker drucken</button>
+   <p class="meldung" id="meldung" role="status"></p>
+  </form>
+ </div>
+</main>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/Draggable.min.js"></script>
+<script>
+gsap.registerPlugin(Draggable);
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const start = `<h2>Hi, ich bin Tim.</h2><p>Zieh einen Sticker vom Bogen und kleb ihn auf den Rechner. Antippen reicht auch. Jeder Sticker erzählt etwas über mich.</p>`;
+// Silhouette zuerst als weiße Stanzkante, dann die Zeichnung darüber.
+const s = (rand, bild, vb='0 0 120 120') => `<svg viewBox="${vb}" aria-hidden="true"><g class="rand">${rand}</g>${bild}</svg>`;
+const wort = (x,y,g,t,f='#fff',e='') => `<text x="${x}" y="${y}" font-size="${g}" text-anchor="middle" fill="${f}" ${e}>${t}</text>`;
+
+// platz: Mitte auf dem Mini-PC (0 bis 1) und Drehung
+const sticker = [
+ {name:'Tim Hötzel', platz:[.5,.47,-4], info:`<h2>Tim Hötzel</h2><p>Master Wirtschaftsinformatik an der HTW Berlin. Am liebsten baue ich Projekte, die jeden Tag laufen: Container, Netz, Security und eine App, die Menschen wirklich benutzen.</p>`,
+  svg:s('<rect x="10" y="10" width="352" height="100" rx="30"/>',`<rect x="10" y="10" width="352" height="100" rx="30" fill="#ff4527"/>${wort(186,79,53,'Tim Hötzel','#fff','textLength="312" lengthAdjust="spacingAndGlyphs"')}`,'0 0 372 120')},
+ {name:'Sticker-Druck-App', platz:[.14,.2,-12], info:`<h2>Sticker-Druck-App</h2><p>Freunde laden Bilder hoch, ich gebe sie frei, und sie kommen als Sticker aus meinem Laserdrucker. Gebaut mit Flask, SQLite und CUPS.</p>`,
+  svg:s('<path d="M30 16h60v28h16v50H14V44h16z"/>',`<path d="M30 16h60v34H30z" fill="#ffc800"/><rect x="14" y="44" width="92" height="42" rx="8" fill="#2f3cff"/><path d="M28 68h64v36H28z" fill="#fff" stroke="#1c1633" stroke-width="4"/><path d="M60 97l-13-12q-5-7 2-11 7-2 11 5 4-7 11-5 7 4 2 11z" fill="#ff4527"/><circle cx="94" cy="55" r="4" fill="#ffc800"/>`)},
+ {name:'Homeserver', platz:[.38,.17,7], info:`<h2>Mein Homeserver</h2><p>Früher ein alter Mini-PC, heute läuft darauf meine eigene Web-App: Debian, Docker Compose, nginx mit TLS, gehärtete Container und automatische Updates.</p>`,
+  svg:s('<rect x="14" y="22" width="92" height="76" rx="14"/>',`<rect x="14" y="22" width="92" height="76" rx="14" fill="#00996b"/><circle cx="42" cy="54" r="7" fill="#1c1633"/><circle cx="78" cy="54" r="7" fill="#1c1633"/><path d="M46 70q14 14 28 0" fill="none" stroke="#1c1633" stroke-width="6" stroke-linecap="round"/><path d="M24 88h30" stroke="#fff" stroke-width="5"/><circle cx="94" cy="87" r="4" fill="#ffc800"/>`)},
+ {name:'Studium', platz:[.62,.17,-6], info:`<h2>HTW Berlin</h2><p>Ich studiere Wirtschaftsinformatik im Master. Gerade im Fokus: IT-Controlling, Enterprise Architecture Management und Threat Modeling mit STRIDE.</p>`,
+  svg:s('<path d="M60 18l52 25-52 25L8 43zM30 54h60v30q-30 22-60 0z"/>',`<path d="M30 54h60v30q-30 22-60 0z" fill="#2f3cff"/><path d="M60 18l52 25-52 25L8 43z" fill="#1c1633"/><path d="M60 43l40 8v30" fill="none" stroke="#ffc800" stroke-width="5"/><circle cx="100" cy="84" r="7" fill="#ffc800"/>`)},
+ {name:'Kubernetes-Projekt', platz:[.86,.21,11], info:`<h2>Minikube, Terraform, Argo CD</h2><p>Terraform setzt einen Kubernetes-Cluster auf und installiert Argo CD. Danach landet jede Änderung im Git automatisch im Cluster.</p>`,
+  svg:s('<circle cx="60" cy="60" r="46"/>',`<circle cx="60" cy="60" r="46" fill="#ff8ccb"/><g stroke="#1c1633" stroke-width="7" stroke-linecap="round"><path d="M60 24v72M24 60h72M35 35l50 50M85 35L35 85"/></g><circle cx="60" cy="60" r="25" fill="none" stroke="#1c1633" stroke-width="7"/><circle cx="60" cy="60" r="10" fill="#ffc800" stroke="#1c1633" stroke-width="5"/>`)},
+ {name:'Gundam', platz:[.13,.52,8], info:`<h2>Gundam</h2><p>Bausätze mit sehr vielen, sehr kleinen Teilen.</p>`,
+  svg:s('<path d="M60 40L18 12l22 34-6 40 26 20 26-20-6-40 22-34z"/>',`<path d="M40 40h40l6 46-26 20-26-20z" fill="#fff" stroke="#1c1633" stroke-width="5" stroke-linejoin="round"/><path d="M60 44L18 12l22 38zM60 44l42-32-22 38z" fill="#ffc800" stroke="#1c1633" stroke-width="4" stroke-linejoin="round"/><path d="M53 30h14v18H53z" fill="#ff4527"/><path d="M42 58l16 5v7l-14-3zM78 58l-16 5v7l14-3z" fill="#00996b"/><path d="M51 84h18l-9 13z" fill="#ff4527"/>`)},
+ {name:'Bouldern', platz:[.87,.54,-9], info:`<h2>Bouldern</h2><p>Ein Problem, das man mit den Händen löst.</p>`,
+  svg:s('<path d="M22 72q-8-42 28-50 48-8 52 34 2 40-38 42-36 2-42-26z"/>',`<path d="M22 72q-8-42 28-50 48-8 52 34 2 40-38 42-36 2-42-26z" fill="#ff4527"/><path d="M34 54q22-20 54 0" fill="none" stroke="#1c1633" stroke-width="8" stroke-linecap="round"/><circle cx="61" cy="75" r="8" fill="#1c1633"/><path d="M36 38l12-6" stroke="#ff8ccb" stroke-width="7" stroke-linecap="round"/>`)},
+ {name:'Surfen', platz:[.25,.79,-7], info:`<h2>Surfen</h2><p>Warten, paddeln, warten, Welle.</p>`,
+  svg:s('<path d="M10 92Q12 22 66 20q38 2 40 34-20-16-32 0-8 20 36 38z"/>',`<path d="M10 92Q12 22 66 20q38 2 40 34-20-16-32 0-8 20 36 38z" fill="#2f3cff"/><path d="M24 92q4-50 40-56M44 92q-2-24 12-38" fill="none" stroke="#ff8ccb" stroke-width="6" stroke-linecap="round"/><path d="M10 92h100" stroke="#1c1633" stroke-width="7" stroke-linecap="round"/>`)},
+ {name:'Motorrad', platz:[.5,.8,5], info:`<h2>Motorrad</h2><p>Fahre ich in meiner Freizeit.</p>`,
+  svg:s('<circle cx="28" cy="80" r="18"/><circle cx="92" cy="80" r="18"/><path d="M14 46l30-4 28-6 6-12 12 2 6 54H28z"/>',`<g fill="none" stroke="#1c1633" stroke-width="8"><circle cx="28" cy="80" r="17"/><circle cx="92" cy="80" r="17"/><path d="M92 80L78 26h14" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></g><path d="M12 46h32l10 6 26-14 5 20-20 24H44L32 58z" fill="#ff4527"/><path d="M12 42h32v9H18z" fill="#1c1633"/><circle cx="57" cy="70" r="9" fill="#ffc800"/>`)},
+ {name:'Calisthenics', platz:[.75,.8,-5], info:`<h2>Calisthenics</h2><p>Eine Stange reicht als Fitnessstudio.</p>`,
+  svg:s('<path d="M10 20h100M36 20l10 34M84 20L74 54M48 54h24l-4 30 8 24H44l8-24z"/><circle cx="60" cy="40" r="13"/>',`<path d="M10 20h100" stroke="#1c1633" stroke-width="9" stroke-linecap="round"/><path d="M36 20l10 36h28l10-36" fill="none" stroke="#00996b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 54h30l-6 28H51z" fill="#00996b"/><path d="M54 80l-6 26M66 80l6 26" stroke="#1c1633" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="39" r="12" fill="#ff8ccb" stroke="#1c1633" stroke-width="4"/>`)}
+];
+const $ = id => document.getElementById(id), bogen=$('bogen'), pc=$('pc'), info=$('info');
+const dauer = t => ruhig.matches ? 0 : t;
+let ebene = 10, gewaehlt = null, druck = null;
+const MAX = 6, KEY = 'stickerbogen';
+const FORMEN = {Schild:'<rect x="6" y="30" width="108" height="60" rx="18"/>', Kreis:'<circle cx="60" cy="60" r="48"/>', Blitz:'<path d="M60 8l13 18 21-8 1 23 21 7-12 19 12 18-22 7-3 22-20-9-14 17-14-17-20 9-3-22-22-7 12-18L-2 48l21-7 1-23 21 8z" transform="translate(4 1) scale(.95)"/>'};
+const FARBEN = {Rot:['#ff4527','#1c1633'],Blau:['#2f3cff','#fff'],Grün:['#00996b','#1c1633'],Rosa:['#ff8ccb','#1c1633'],Gelb:['#ffc800','#1c1633']};
+// Text kommt vom Nutzer: nur als textContent einsetzen, nie als HTML.
+function eigenesBild(ort,{text,form,farbe}){
+ const [bg,fg]=FARBEN[farbe]; ort.innerHTML=s(FORMEN[form],`<g fill="${bg}">${FORMEN[form]}</g><text x="60" text-anchor="middle" fill="${fg}"></text>`);
+ const t=ort.querySelector('text'); t.textContent=text; t.setAttribute('font-size',40);
+ const breite=form==='Schild'?90:74, g=Math.min(40,40*breite/(t.getComputedTextLength()||breite)); t.setAttribute('font-size',g); t.setAttribute('y',60+g*.36);
+}
+info.innerHTML = start;
+
+function anlegen(d) {
+ const feld = document.createElement('div');
+ feld.className = 'feld' + (d === sticker[0] ? ' breit' : '');
+ const el = document.createElement('button'); el.className='sticker'; el.type='button';
+ feld.append(el); bogen.append(feld);
+ if (d.eigen) eigenesBild(el,d.eigen); else el.innerHTML=d.svg;
+ Object.assign(d,{feld,el,ort:null,rot:d.platz[2],gr:1});
+ beschriften(d);
+ d.drag = Draggable.create(el, {
+  type:'x,y', dragClickables:true, zIndexBoost:false, minimumMovement:6,
+  onPress(){ druck?.progress(1); gsap.set(el,{zIndex:++ebene}); },
+  onDragStart(){ d.zieht=true; el.classList.add('oben'); gsap.to(el,{scale:(d.ort?groesse(d):1)*1.08,rotation:d.rot,duration:dauer(.2)}); },
+  onDragEnd(){
+   d.zieht=false; el.classList.remove('oben'); gsap.killTweensOf(el,'scale,rotation');
+   const p = pc.getBoundingClientRect(), b = el.getBoundingClientRect();
+   d.ort = [(b.left+b.width/2-p.left)/p.width, (b.top+b.height/2-p.top)/p.height];
+   zeigen(d); gsap.to(el,{...ziel(d),duration:dauer(.25),ease:'back.out(3)',onComplete:()=>d.drag.update()}); speichern();
+  },
+  onClick(){ tippen(d); }
+ })[0];
+ // Maus und Finger laufen über Draggable, Enter und Leertaste kommen als click mit detail 0.
+ el.addEventListener('click', e => { if (e.detail === 0 && !e.pointerType) tippen(d); });
+ el.addEventListener('keydown', e => {
+  const r={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key]; if(!r||!d.ort) return;
+  e.preventDefault(); d.ort=[grenze(d.ort[0]+r[0],0,1),grenze(d.ort[1]+r[1],0,1)]; waehlen(d); legen(d); speichern();
+ });
+}
+const grenze=(x,a,b)=>Math.min(b,Math.max(a,x));
+const beschriften = d => d.el.setAttribute('aria-label', `Sticker ${d.name}` + (d.ort?', aufgeklebt. Pfeiltasten verschieben ihn':' aufkleben'));
+function legen(d){ gsap.killTweensOf(d.el); gsap.set(d.el,{...ziel(d),rotationX:0,skewX:0,transformOrigin:'50% 50%'}); d.drag.update(); }
+function waehlen(d){
+ gewaehlt=d; const w=$('werkzeug'); w.toggleAttribute('data-leer',!d?.ort); w.querySelector('[data-t=weg]').hidden=!d?.eigen;
+}
+function groesse(d){ return d.gr * pc.offsetWidth * (d === sticker[0] ? .52 : .185) / d.feld.offsetWidth; }
+function zeigen(d){
+ if (d.eigen) { const h=document.createElement('h2'), t=document.createElement('p'); h.textContent=d.name; t.textContent='Dein eigener Sticker. Er bleibt nur in diesem Browser gespeichert.'; info.replaceChildren(h,t); }
+ else info.innerHTML = d.info;
+ waehlen(d); beschriften(d); beklebt();
+}
+const beklebt = () => pc.classList.toggle('beklebt', sticker.some(x => x.ort && x.ort.every(v=>v>0&&v<1)));
+function ziel(d){
+ const p = pc.getBoundingClientRect(), f = d.feld.getBoundingClientRect();
+ // Neben den Rechner geklebte Sticker bleiben auch auf schmalen Bildschirmen sichtbar.
+ const x = grenze(p.left+p.width*d.ort[0], 24, document.documentElement.clientWidth-24);
+ return {x:x-f.left-f.width/2, y:p.top+p.height*d.ort[1]-f.top-f.height/2, scale:groesse(d), rotation:d.rot};
+}
+function tippen(d){
+ druck?.progress(1);
+ const neu=!d.ort; if (neu) d.ort = d.platz.slice(0,2);
+ zeigen(d);
+ if (!neu) return;
+ gsap.set(d.el,{zIndex:++ebene}); d.fliegt=true;
+ gsap.timeline({onComplete(){ d.fliegt=false; if(d.ort) legen(d); }})
+  .to(d.el,{rotationX:-38,skewX:-9,transformPerspective:600,transformOrigin:'50% 0%',duration:dauer(.22),ease:'power2.out'})
+  .to(d.el,{...ziel(d),rotationX:0,skewX:0,transformOrigin:'50% 50%',duration:dauer(.5),ease:'power3.inOut'});
+ speichern();
+}
+function abziehen(d){
+ gsap.killTweensOf(d.el); Object.assign(d,{ort:null,rot:d.platz[2],gr:1,fliegt:false}); beschriften(d); beklebt();
+ gsap.to(d.el,{x:0,y:0,scale:1,rotation:0,rotationX:0,skewX:0,duration:dauer(.4),ease:'power3.inOut',onComplete:()=>d.drag.update()});
+}
+$('werkzeug').addEventListener('click',e=>{
+ const t=e.target.dataset.t, d=gewaehlt; if(!t||!d?.ort) return;
+ if(t==='ab'||t==='weg'){
+  if(t==='weg'){ d.drag.kill(); gsap.killTweensOf(d.el); d.feld.remove(); sticker.splice(sticker.indexOf(d),1); beklebt(); }
+  else abziehen(d);
+  waehlen(null); info.innerHTML=start; (t==='ab'?d.el:$('text')).focus({preventScroll:true}); $('meldung').textContent=''; speichern(); return;
+ }
+ if(t==='links') d.rot-=15; if(t==='rechts') d.rot+=15;
+ if(t==='kleiner') d.gr=Math.max(.5,d.gr/1.2); if(t==='groesser') d.gr=Math.min(2.2,d.gr*1.2);
+ gsap.to(d.el,{...ziel(d),duration:dauer(.18),overwrite:true,onComplete:()=>d.drag.update()}); speichern();
+});
+function drucken(){
+ sticker.forEach(d=>{ abziehen(d); gsap.killTweensOf(d.el); gsap.set(d.el,{clearProps:'transform,zIndex'}); gsap.set(d.el,{x:0,y:0,scale:1,rotation:0}); d.drag.update(); });
+ waehlen(null); info.innerHTML = start; speichern();
+ // In Rucken, wie ein echter Zeilendrucker
+ if (ruhig.matches) return;
+ const fenster = bogen.parentNode; fenster.classList.add('druckt');
+ druck = gsap.fromTo(bogen,{yPercent:-101},{yPercent:0,duration:1.1,ease:'steps(11)',clearProps:'transform',onComplete:()=>{fenster.classList.remove('druckt');druck=null;}});
+}
+$('neu').addEventListener('click',drucken);
+
+/* ---------- Eigene Sticker ---------- */
+const eigener = e => ({name:e.text, eigen:e, platz:[.3+Math.random()*.4,.3+Math.random()*.4,Math.round(Math.random()*24-12)]});
+$('formen').insertAdjacentHTML('beforeend',Object.keys(FORMEN).map((f,i)=>`<label><input type="radio" name="form" value="${f}" ${i?'':'checked'}><span>${f==='Blitz'?'Zacken':f}</span></label>`).join(''));
+$('farben').insertAdjacentHTML('beforeend',Object.entries(FARBEN).map(([f,[c]],i)=>`<label><input type="radio" name="farbe" value="${f}" aria-label="${f}" ${i?'':'checked'}><span class="f" style="background:${c}"></span></label>`).join(''));
+const formular=$('werkstatt'), eingabe=()=>{const f=new FormData(formular);return {text:$('text').value.trim(),form:f.get('form'),farbe:f.get('farbe')};};
+const vorschau=()=>{const e=eingabe();eigenesBild($('vorschau'),{...e,text:e.text||'Moin'});};
+formular.addEventListener('input',()=>{ $('meldung').textContent=''; vorschau(); });
+formular.addEventListener('submit',ev=>{
+ ev.preventDefault(); const e=eingabe();
+ if(!e.text){ $('meldung').textContent='Gib zuerst einen Text ein.'; return; }
+ if(sticker.filter(d=>d.eigen).length>=MAX){ $('meldung').textContent=`Der Bogen ist voll. Lösche einen deiner ${MAX} Sticker, dann ist wieder Platz.`; return; }
+ druck?.progress(1);
+ const d=eigener(e); sticker.push(d); anlegen(d); $('text').value=''; vorschau(); speichern();
+ $('meldung').textContent=`„${d.name}“ ist gedruckt und liegt unten auf dem Bogen.`;
+ if(!ruhig.matches) gsap.from(d.el.firstChild,{clipPath:'inset(0 0 100% 0)',duration:.8,ease:'steps(8)',clearProps:'clipPath'});
+ d.el.scrollIntoView({block:'nearest',behavior:ruhig.matches?'instant':'smooth'});
+});
+
+/* ---------- Merken, nur in diesem Browser ---------- */
+function speichern(){
+ const lage=d=>d.ort&&{ort:d.ort,rot:d.rot,gr:d.gr};
+ try{ localStorage.setItem(KEY,JSON.stringify({fest:Object.fromEntries(sticker.filter(d=>!d.eigen).map(d=>[d.name,lage(d)])),eigene:sticker.filter(d=>d.eigen).map(d=>({...d.eigen,lage:lage(d)}))})); }catch{ /* privater Modus: dann eben ohne Merken */ }
+}
+function laden(){
+ let g; try{ g=JSON.parse(localStorage.getItem(KEY)); }catch{} 
+ const setze=(d,l)=>{ if(Array.isArray(l?.ort)&&l.ort.length===2&&[...l.ort,l.rot,l.gr].every(Number.isFinite)) Object.assign(d,{ort:l.ort.map(v=>grenze(v,-2,3)),rot:l.rot,gr:grenze(l.gr,.5,2.2)}); };
+ sticker.forEach(anlegen);
+ sticker.forEach(d=>setze(d,g?.fest?.[d.name]));
+ if(Array.isArray(g?.eigene)) for(const e of g.eigene.slice(0,MAX)) if(typeof e?.text==='string'&&e.text.trim()&&Object.hasOwn(FORMEN,e.form)&&Object.hasOwn(FARBEN,e.farbe)){ const d=eigener({text:e.text.slice(0,12),form:e.form,farbe:e.farbe}); sticker.push(d); anlegen(d); setze(d,e.lage); }
+ vorschau();
+ if(sticker.some(d=>d.eigen||d.ort)){ sticker.forEach(d=>{beschriften(d); if(d.ort) legen(d);}); beklebt(); } else drucken();
+}
+// Ändert sich das Layout, zum Beispiel durch einen längeren Text, wandern die Sticker mit.
+const neuLegen=()=>sticker.forEach(d=>{ if(d.ort&&!d.zieht&&!d.fliegt) legen(d); });
+document.fonts.load('40px Dela').then(()=>{ laden(); new ResizeObserver(neuLegen).observe(document.querySelector('main')); new ResizeObserver(neuLegen).observe(info); addEventListener('resize',neuLegen); });
+</script>
+</body>
+</html>
