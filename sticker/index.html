@@ -23,7 +23,7 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.
 .bogen{background:var(--traeger);padding:26px 14px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-radius:0 0 4px 4px}
 .feld{position:relative;aspect-ratio:1;border:2px dashed var(--schnitt);border-radius:16px}
 .feld.breit{grid-column:1/-1;aspect-ratio:3.1}
-.sticker{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;cursor:grab;touch-action:none;color:inherit;-webkit-user-select:none;user-select:none}
+.sticker{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;cursor:grab;touch-action:none;-webkit-touch-callout:none;color:inherit;-webkit-user-select:none;user-select:none}
 .sticker:active{cursor:grabbing}
 .sticker svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #1c163355);transition:filter .2s}
 .sticker:hover svg,.sticker:focus-visible svg,.sticker.oben svg{filter:drop-shadow(5px 12px 7px #1c163355)}
@@ -67,15 +67,22 @@ fieldset input:focus-visible+span{outline:4px solid var(--tinte);outline-offset:
 .werkstatt .meldung{grid-column:1/-1;min-height:1.5em}
 @media(max-width:760px){
  header{font-size:.95rem;padding-block:.75rem}
- main{display:flex;flex-direction:column;gap:1rem;align-items:stretch}
+ main{display:flex;flex-direction:column;gap:1.1rem;padding-top:0;align-items:stretch}
  .ziel{display:contents}
- .werkzeug{order:1;margin-top:0;gap:.35rem}
+ /* Rechner und Bogen passen zusammen auf einen Bildschirm, damit Ziehen ohne Scrollen geht */
+ .fenster{margin-inline:0}
+ .bogen{grid-template-columns:repeat(5,1fr);gap:6px;padding:18px 8px 8px}
+ .feld{border-radius:12px}
+ .feld.breit{grid-column:span 3;aspect-ratio:auto}
+ .drucker .knopf{margin-inline:0}
+ .werkzeug{order:2;margin-top:0;gap:.35rem}
+ .werkzeug[data-leer]{display:none}
  .werkzeug button{padding:.6rem .8rem;font-size:.95rem}
- .werkstatt{order:3;grid-template-columns:1fr 6.5rem;padding:1.1rem;margin-top:.5rem}
+ .werkstatt{order:4;grid-template-columns:1fr 6.5rem;padding:1.1rem;margin-top:.5rem}
  .pc{order:0;aspect-ratio:1.95;border-radius:24px}
- .info{order:1;margin-top:.75rem;min-height:11.5rem}
+ .info{order:3;margin-top:.4rem;min-height:11.5rem}
  .info p{font-size:1.02rem;margin-bottom:.4rem}
- .drucker{order:2}
+ .drucker{order:1}
 }
 </style>
 </head>
@@ -139,6 +146,7 @@ const sticker = [
   svg:s('<path d="M10 20h100M36 20l10 34M84 20L74 54M48 54h24l-4 30 8 24H44l8-24z"/><circle cx="60" cy="40" r="13"/>',`<path d="M10 20h100" stroke="#1c1633" stroke-width="9" stroke-linecap="round"/><path d="M36 20l10 36h28l10-36" fill="none" stroke="#00996b" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 54h30l-6 28H51z" fill="#00996b"/><path d="M54 80l-6 26M66 80l6 26" stroke="#1c1633" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="39" r="12" fill="#ff8ccb" stroke="#1c1633" stroke-width="4"/>`)}
 ];
 const $ = id => document.getElementById(id), bogen=$('bogen'), pc=$('pc'), info=$('info');
+const schmal = matchMedia('(max-width: 760px)');
 const dauer = t => ruhig.matches ? 0 : t;
 let ebene = 10, gewaehlt = null, druck = null;
 const MAX = 6, KEY = 'stickerbogen';
@@ -167,7 +175,13 @@ function anlegen(d) {
   onDragEnd(){
    d.zieht=false; el.classList.remove('oben'); gsap.killTweensOf(el,'scale,rotation');
    const p = pc.getBoundingClientRect(), b = el.getBoundingClientRect();
+   const vorher = d.ort;
    d.ort = [(b.left+b.width/2-p.left)/p.width, (b.top+b.height/2-p.top)/p.height];
+   // Am Handy reicht ein kurzer Zug nach oben, zurück auf den Bogen gezogen löst sich der Sticker wieder.
+   if (schmal.matches && d.ort[1] > 1) {
+    if (this.y < this.startY - 20) d.ort = [grenze(d.ort[0],.1,.9), .8];
+    else { abziehen(d); if (vorher) { waehlen(null); info.innerHTML = start; } speichern(); return; }
+   }
    zeigen(d); gsap.to(el,{...ziel(d),duration:dauer(.25),ease:'back.out(3)',onComplete:()=>d.drag.update()}); speichern();
   },
   onClick(){ tippen(d); }
