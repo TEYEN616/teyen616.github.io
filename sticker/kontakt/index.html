@@ -110,8 +110,7 @@ dialog .meldung{min-height:1.5em;margin:1rem 0;font-weight:600}
    <div class="schlitz"></div>
    <div class="bogen"><div class="feld" id="feld"><button class="sticker" id="sticker" type="button"></button></div></div>
   </section>
-  <!-- SKRIPT-ID durch die Kennung der Google-Web-App ersetzen. Bis dahin verschickt die Seite nichts. -->
-  <form class="werkstatt" id="formular" action="https://script.google.com/macros/s/SKRIPT-ID/exec" method="post">
+  <form class="werkstatt" id="formular" action="https://script.google.com/macros/s/AKfycbxo5fHvMKKbgG6pI1w1vAwmdRreQwSgl2rdlGL6UkFEIGu1Z4EDXD3UG4txeDpsivPMow/exec" method="post">
    <h2 class="breit">Dein Sticker</h2>
    <div><label class="t" for="name">Name</label><input id="name" name="name" maxlength="40" autocomplete="name" required></div>
    <div><label class="t" for="kontakt">E-Mail oder Telefon</label><input id="kontakt" name="kontakt" maxlength="120" autocomplete="email" required></div>
@@ -241,7 +240,6 @@ frage.addEventListener('close',()=>{ if(!laeuft&&!gesendet){ zurueck(); $('name'
 $('senden').addEventListener('click',async()=>{
  if(laeuft) return;
  const melden=t=>{ $('meldung').textContent=t; if(!frage.open) frage.showModal(); };
- if(formular.action.includes('SKRIPT-ID')) return melden('[Platzhalter: Der Versand ist noch nicht eingerichtet. Es wurde nichts verschickt.]');
  const a=angaben(); laeuft=true; $('senden').disabled=$('aendern').disabled=true; melden('Wird verschickt …');
  let fehler='';
  try{
