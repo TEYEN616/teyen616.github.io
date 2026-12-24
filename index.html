@@ -70,11 +70,6 @@ html:not(.wand) main{padding:2rem var(--rand) 7rem;max-width:56rem}
 html:not(.wand) section{padding:2.2rem 0}
 html:not(.wand) h1{font-size:clamp(3rem,7vw,5rem)}
 html:not(.wand) .nur-wand,.wand .nur-text{display:none!important}
-/* Beide Untertitel liegen übereinander, damit beim Landen nichts springt */
-.wechsel{display:grid}
-.wechsel p{grid-area:1/1;margin-bottom:0}
-p+p.lead{margin-top:1.8rem}
-html:not(.wand) .an-wand,.wand .im-text{visibility:hidden}
 html:not(.wand) h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:.9rem}
 h3{font-size:1.3rem;font-weight:700;line-height:1.2;margin-top:2.6rem}
 /* Werdegang als Seil mit Standplätzen, das Ziel ist die noch gepunktete Strecke */
@@ -88,12 +83,17 @@ h3{font-size:1.3rem;font-weight:700;line-height:1.2;margin-top:2.6rem}
 .verlauf .ziel::after{background:radial-gradient(var(--tinte) 3px,var(--stein) 3.6px)}
 .verlauf h3{font-size:1.2rem;margin:.05rem 0 .25rem}
 .verlauf p{font-size:1.05rem;line-height:1.5}
+.wand .verlauf{margin-top:0}
+.wand .verlauf li:not(:last-child){padding-bottom:1.1rem}
 .projekte{grid-template-columns:12rem 1fr;gap:1.5rem 1.6rem;margin-top:1.2rem}
 .projekte dt{line-height:1.4}
 .projekte dd p+p{margin-top:.35rem}
 .technik{font-size:.98rem;color:#4a545b}
 @media(max-width:760px){
  .projekte{grid-template-columns:1fr;gap:0}
+ .wand .verlauf li{padding-left:1.8rem}
+ .wand .verlauf li:not(:last-child){padding-bottom:.65rem}
+ .wand .verlauf h3{font-size:1.08rem;margin-bottom:0}
  .projekte dd{margin-bottom:1.5rem}
  body{font-size:1.02rem;line-height:1.48}
  header{padding-block:1rem 1.8rem;font-size:.98rem}
@@ -131,20 +131,21 @@ html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
 <body>
 <header><a href="#start">Tim Hötzel</a><nav aria-label="Hauptmenü"><a href="#projekte">Projekte</a><a href="#kontakt">Kontakt</a><a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a></nav></header>
 <main id="wand">
- <section id="start"><div><h1>Tim Hötzel</h1><div class="wechsel"><p class="lead an-wand">Master Wirtschaftsinformatik an der HTW Berlin. Ich baue Systeme, die jeden Tag laufen.</p><p class="lead im-text">Master Wirtschaftsinformatik an der HTW Berlin. Werkstudent Applikationsentwicklung bei Mercedes-Benz. Ich baue Systeme, die jeden Tag laufen.</p></div></div></section>
- <section id="studium"><div><h2>Studium</h2><div class="nur-wand"><p>Wirtschaftsinformatik im Master an der HTW Berlin. Gerade beschäftigen mich drei Themen:</p>
-  <dl><dt>Steuern</dt><dd>IT-Controlling</dd><dt>Ordnen</dt><dd>Enterprise Architecture Management</dd><dt>Absichern</dt><dd>Threat Modeling mit STRIDE</dd></dl></div>
-  <div class="nur-text"><p>Ich studiere im Master und arbeite nebenbei als Werkstudent. Mein Ziel ist die Profillinie Anwendungssystem-Architekt: Software entwickeln, absichern und im Ganzen planen.</p>
+ <section id="start"><div><h1>Tim Hötzel</h1><p class="lead">Master Wirtschaftsinformatik an der HTW Berlin. Werkstudent Applikationsentwicklung bei Mercedes-Benz. Ich baue Systeme, die jeden Tag laufen.</p></div></section>
+ <section id="studium"><div><h2>Studium</h2><p class="nur-text">Ich studiere im Master und arbeite nebenbei als Werkstudent. Mein Ziel ist die Profillinie Anwendungssystem-Architekt: Software entwickeln, absichern und im Ganzen planen.</p>
   <ol class="verlauf">
-   <li><span>2021 bis 2026</span><h3>Bachelor Wirtschaftsinformatik</h3><p>HWR Berlin. Zu meinen stärksten Fächern gehörten App-Entwicklung mit Android, Software Engineering und IT-Sicherheit. In der Abschlussarbeit ging es um das Textverständnis von KI.</p></li>
-   <li><span>Oktober 2024 bis März 2025</span><h3>Praktikum IT-Security</h3><p>Mercedes-Benz, Stuttgart. Identitäts- und Zugriffsmanagement, Workshops, Dashboards mit Power BI und Automatisierung mit Power Automate.</p></li>
-   <li><span>Seit April 2025</span><h3>Werkstudent Applikationsentwicklung</h3><p>Mercedes-Benz, Berlin. Ich entwickle Low-Code-Anwendungen mit Mendix, nehme Anforderungen auf und gebe mein Wissen als Trainer und Coach bei Hackathons weiter.</p></li>
-   <li><span>Seit April 2026</span><h3>Master Wirtschaftsinformatik</h3><p>HTW Berlin. Abgeschlossen sind unter anderem Sicherheitsmanagement, Data-Warehouse-Systeme und Enterprise Content Management. Gerade laufen IV-Controlling, Informationsmanagement und Enterprise Architecture Management.</p></li>
-   <li class="ziel"><span>Als Nächstes</span><h3>Anwendungssystem-Architekt</h3><p>Für diese Profillinie möchte ich noch Requirements- und Changemanagement, komponentenbasierte Entwicklung und ECM-Anwendungen belegen.</p></li>
-  </ol></div></div></section>
- <section id="projekte"><div class="nur-wand"><h2>Homeserver und Sticker-App</h2><p>Aus einem alten Mini-PC wurde ein Server, auf dem meine eigene Web-App läuft. Freunde laden Bilder hoch, ich gebe sie frei, mein Laserdrucker macht Sticker daraus.</p>
-  <dl><dt>Anwendung</dt><dd>Python, Flask und SQLite, mit Einladungen, Freigabe und Bild-Editor</dd><dt>Betrieb</dt><dd>Debian, Docker Compose, nginx mit TLS, Druck über CUPS</dd><dt>Sicherheit</dt><dd>Gehärtete Container, Login-Drosselung, Trivy-Scan, 27 Tests</dd></dl>
-  <p><a href="sticker/index.html">Stickerbogen ausprobieren</a></p></div>
+   <li><span>2021 bis 2026</span><h3>Bachelor Wirtschaftsinformatik</h3><p class="nur-text">HWR Berlin. Zu meinen stärksten Fächern gehörten App-Entwicklung mit Android, Software Engineering und IT-Sicherheit. In der Abschlussarbeit ging es um das Textverständnis von KI.</p></li>
+   <li><span>Oktober 2024 bis März 2025</span><h3>Praktikum IT-Security</h3><p class="nur-text">Mercedes-Benz, Stuttgart. Identitäts- und Zugriffsmanagement, Workshops, Dashboards mit Power BI und Automatisierung mit Power Automate.</p></li>
+   <li><span>Seit April 2025</span><h3>Werkstudent Applikationsentwicklung</h3><p class="nur-text">Mercedes-Benz, Berlin. Ich entwickle Low-Code-Anwendungen mit Mendix, nehme Anforderungen auf und gebe mein Wissen als Trainer und Coach bei Hackathons weiter.</p></li>
+   <li><span>Seit April 2026</span><h3>Master Wirtschaftsinformatik</h3><p class="nur-text">HTW Berlin. Abgeschlossen sind unter anderem Sicherheitsmanagement, Data-Warehouse-Systeme und Enterprise Content Management. Gerade laufen IV-Controlling, Informationsmanagement und Enterprise Architecture Management.</p></li>
+   <li class="ziel"><span>Als Nächstes</span><h3>Anwendungssystem-Architekt</h3><p class="nur-text">Für diese Profillinie möchte ich noch Requirements- und Changemanagement, komponentenbasierte Entwicklung und ECM-Anwendungen belegen.</p></li>
+  </ol></div></section>
+ <section id="projekte"><div class="nur-wand"><h2>Eigene Projekte</h2>
+  <dl>
+   <dt>Homeserver</dt><dd>Ein alter Mini-PC im Dauerbetrieb, mit gehärteten Containern und automatischen Updates</dd>
+   <dt>Sticker-App</dt><dd>Freunde laden Bilder hoch, mein Laserdrucker macht Sticker daraus. Gebaut mit Python und Flask</dd>
+   <dt>Kubernetes mit GitOps</dt><dd>Jede Änderung im Git landet automatisch im Cluster, mit Terraform und Argo CD</dd>
+  </dl></div>
   <div class="nur-text"><h2>Projekte</h2><p>Neue Technik lerne ich am liebsten, indem ich etwas damit baue.</p>
   <h3>Eigene Projekte</h3>
   <dl class="projekte">
@@ -162,17 +163,16 @@ html.gelandet h1{font-size:clamp(3.4rem,8.2vw,7.6rem)}
    <dt>Kundenabwanderung</dt><dd><p>Ein Machine-Learning-Modell, das Kündigungen von Kreditkarten vorhersagt, von der Datenaufbereitung bis zur Bewertung.</p><p class="technik">Python, Pandas, Scikit-learn</p></dd>
    <dt>Passwort-App</dt><dd><p>Eine Android-App, die Passwörter erstellt und verwaltet, mit eigenen Benutzerkonten.</p><p class="technik">Java, Android Studio, SQLite</p></dd>
    <dt>Threat Modeling</dt><dd><p>Ein einstündiger Vortrag zu zweit darüber, wie man Bedrohungen früh erkennt, mit einem Kartenspiel als Übung.</p><p class="technik">STRIDE, Datenflussdiagramme, Elevation of Privilege</p></dd>
-   <dt>IoT in der Logistik</dt><dd><p>Fallstudie im Dreierteam: Als Vorstand einer fiktiven Spedition haben wir Ziele und Budget für ein Pilotprojekt festgelegt und zwei Beratungskonzepte bewertet.</p><p class="technik">Predictive Maintenance, Condition Monitoring</p></dd>
    <dt>Vertragsverwaltung</dt><dd><p>Datenmodell für digitale Vertragsakten, in der Gruppe entworfen.</p><p class="technik">Enterprise Content Management, yuuvis</p></dd>
   </dl></div></section>
- <section id="gitops" class="nur-wand"><div><h2>Kubernetes mit GitOps</h2><p>Infrastruktur als Code, im Kleinen durchgespielt.</p>
-  <dl><dt>Terraform</dt><dd>Setzt mit Minikube einen Cluster auf und installiert Argo CD</dd><dt>Argo CD</dt><dd>Deployt eine nginx-App per Helm-Chart</dd><dt>Git</dt><dd>Jede Änderung landet automatisch im Cluster</dd></dl></div></section>
- <section id="interessen"><div class="nur-wand"><h2>Handwerk</h2><p>Was ich am Rechner mag, mag ich auch am Tisch: ein Teil nach dem anderen, bis es passt.</p>
-  <dl><dt>Modellbau</dt><dd>Gundam, früher vor allem Lego Star Wars</dd><dt>Papier und Ton</dt><dd>Papierschnitte und Arbeiten aus lufttrocknendem Ton</dd><dt>Knoten</dt><dd>Geknüpfte Anhänger</dd><dt>Dazu</dt><dd>Malen, Bücher und Mangas</dd></dl>
-  <p><a href="bausatz/index.html">Bausatz in 3D öffnen</a></p></div>
-  <div class="nur-text"><h2>Weitere Interessen</h2><p>Ich bin vielseitig und probiere gern Neues aus. Das gilt auch, wenn der Rechner aus ist.</p>
+ <section id="uni" class="nur-wand"><div><h2>Projekte aus dem Studium</h2>
+  <dl>
+   <dt>Bachelorarbeit</dt><dd>Wie gut verstehen KI-Systeme einen Text im Vergleich zu Menschen?</dd>
+   <dt>Autonomer Roboter</dt><dd>Kamera und Spurerkennung für einen TurtleBot, im Scrum-Team mit ROS und OpenCV</dd>
+   <dt>Threat Modeling</dt><dd>Vortrag über STRIDE: Bedrohungen früh erkennen, geübt mit einem Kartenspiel</dd>
+  </dl></div></section>
+ <section id="interessen"><div><h2>Weitere Interessen</h2><p>Ich bin vielseitig und probiere gern Neues aus. Das gilt auch, wenn der Rechner aus ist.</p>
   <dl><dt>In Bewegung</dt><dd>Klettern und Bouldern, Calisthenics, Motorradfahren</dd><dt>Unterwegs</dt><dd>Reisen. Beim ersten Surfen stand ich schon in den ersten zwei Tagen auf dem Brett.</dd><dt>Mit den Händen</dt><dd>Modellbau, Malen, Papierschnitte und Arbeiten aus Ton</dd><dt>In Ruhe</dt><dd>Bücher und Mangas</dd></dl></div></section>
- <section id="bewegung" class="nur-wand"><div><h2>Bewegung</h2><p>Zum Ausgleich bouldere ich, gehe surfen und trainiere Calisthenics. Motorrad fahre ich auch.</p></div></section>
  <section id="kontakt"><div><h2>Kontakt</h2><p>Am besten bin ich über <a href="https://www.linkedin.com/in/tim-h%C3%B6tzel-a1b942299/">LinkedIn</a> erreichbar.</p></div></section>
 </main>
 <button id="mitte" hidden>Abseilen</button>
